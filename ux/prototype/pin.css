@@ -103,9 +103,12 @@ input[type=range].turn{width:100%;accent-color:#0A0A0B}
 .homeWords>*{pointer-events:auto}
 .homeWords.hid{opacity:0;transform:translateY(10px);transition-duration:.42s}
 .homeWords.hid *{pointer-events:none}
-.quietGlow{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 62%);opacity:0;transition:opacity .42s;pointer-events:none}
-.quietGlow.on{opacity:1;transition-duration:.28s}
-@media (prefers-reduced-motion:reduce){.homeWords,.quietGlow{transition:none}}
+.homeLayer,.pageLayer{position:absolute;inset:0;will-change:transform}
+.pageLayer{background:#000}
+.pageFade{position:absolute;left:0;right:0;top:-64px;height:64px;background:linear-gradient(rgba(0,0,0,0),#000);pointer-events:none}
+.pageStack{position:absolute;left:0;right:0;top:44px;display:flex;align-items:center;justify-content:center;gap:14px;z-index:2}
+.pageFoot{position:absolute;left:0;right:0;bottom:70px;text-align:center;font-size:13px;color:var(--ink3)}
+@media (prefers-reduced-motion:reduce){.homeWords{transition:none}}
 .arc-fill.breathe{animation:crownBreath 2.4s ease-in-out infinite}
 @keyframes crownBreath{0%,100%{opacity:1}50%{opacity:.75}}
 @media (prefers-reduced-motion:reduce){.arc-fill.breathe{animation:none}}
