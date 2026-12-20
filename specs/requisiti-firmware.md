@@ -110,6 +110,7 @@ Priorità: **v1** = il primo firmware da provare; **v2** = subito dopo; **dopo**
 | PIN-VO3 | Si sceglie a quale assistente (stack) parlare con un gesto veloce prima di premere, e il pin lo ricorda | Fatto il 20/12: swipe a destra o a sinistra in Home, tile Talk to in Quick, riga in Settings, oppure dall'app (Talks to). Il server non indovina lo stack dal contenuto (specifica 08) | v1 |
 | PIN-VO4 | La conversazione è la stessa chat di Ask per quello stack: quello che dici al pin si ritrova nell'app | Fatto il 20/12: l'app scrive in Ask come se avessi scritto tu
 | PIN-VO5 | Senza collegamento la richiesta non si perde: diventa una nota in coda e lo dice | Fatto il 20/12: lontano dal telefono tenere premuto registra una nota; se Bro non risponde entro 40 s l'app salva la nota e il pin lo dice
+| PIN-VO7 | Quando la risposta è un elenco (task più prioritari, impegni, mail) il pin mostra una frase breve e le prime 4 voci numerate; "Load more" ne aggiunge altre 4, fino a 12; le altre si leggono in Halo | Chiesto da Bart il 20/12. Fatto: il server chiede a Bro il formato del pin (`device: "pin"`), l'app separa frase e voci, firmware `app/pin_answer` e `ui/painter_answer` | v1 |
 | PIN-VO6 | Anche la voce per Bro non va in streaming in v1: mentre tieni premuto il pin registra, al rilascio manda il pezzo intero | Bro risponde a testo, quindi un secondo in più non pesa. Lo streaming (protocollo xiaozhi, DI-5) si valuta dopo | v1 |
 
 ### Faccia di Bro e schermo
@@ -228,7 +229,7 @@ Priorità: **v1** = il primo firmware da provare; **v2** = subito dopo; **dopo**
 | Server | Trascrizione lato server per l'audio che arriva dal pin in Wi-Fi | PIN-CO4 |
 | Server | Peer WireGuard e chiavi per pin | PIN-TS1..3 |
 | Server | Card di approvazione verso il pin col contratto della specifica 08 | PIN-NO |
-| Server | Risposte brevi quando la richiesta arriva dal pin (il pin si dichiara nel turno) | PIN-VO2 |
+| Server | Risposte brevi quando la richiesta arriva dal pin (il pin si dichiara nel turno) | PIN-VO2, PIN-VO7: fatto il 20/12 con `device: "pin"` in `POST /v1/chat` |
 
 ## 4. Decisioni (20/12/2026)
 
