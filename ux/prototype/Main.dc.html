@@ -246,8 +246,8 @@ body{margin:0}
               <div class="round-list">
                 <div style="padding: 54px 70px 150px; text-align: center; display: flex; flex-direction: column; align-items: center">
                   <canvas ref="{{faceSmallRef}}" width="140" height="100" aria-hidden="true" style="width: 140px; height: 100px"></canvas>
-                  <div class="caps dim" style="margin-top: 2px">Bro · {{talkStack}}</div>
-                  <div class="lift" style="margin-top: 14px; font-size: 15px; color: var(--ink3); font-style: italic">“{{answer.q}}”</div>
+                  <div class="caps dim" style="margin-top: 2px">Bro · {{answerHead}}</div>
+                  <div class="lift" style="margin-top: 14px; font-size: 15px; color: var(--ink3); font-style: italic">{{answerQ}}</div>
                   <div class="lift l1" style="margin-top: 10px; font-size: 22px; line-height: 1.38; font-weight: 500">{{answer.a}}</div>
                   <div class="lift l2" style="margin-top: 18px; font-size: 13px; color: var(--ink3)">{{answer.hint}}</div>
                 </div>
@@ -436,7 +436,7 @@ class Component extends DCLogic {
   extra() { return { id: 'a3', stack: 'Personal', title: 'Book the padel court?', line: 'Saturday 18:00 · €32', done: 'Court booked for Saturday.' }; }
   defaults() {
     const p = this.props.preset || 'flow';
-    const d = { screen: 'obHello', tut: true, asleep: false, booting: false, tilt: 0, ui: 0, flat: false, conn: 'phone', stackIx: 0, approvals: this.seed(), cardId: 'a1', incoming: false, code: '', tries: 5, codeErr: false, unlockedUntil: 0, toast: null, happyUntil: 0, recSecs: 0, talkStack: 'Personal', battery: 72, charging: false, ringRec: false, quiet: false, prefs: { raise: true, vibe: true, timeout: 15, bright: 80, alwaysOn: false }, buzzN: 0, buzzKind: 'none yet', btnDown: false, queue: 0, result: null, erasing: false, petUntil: 0, petX: 233, petY: 200, petN: 0, petAt: 0, ripN: 0, powered: true, pwrDown: false, syncing: false, quietFrom: 0, quietUntil: 0, quietTick: 0 };
+    const d = { screen: 'obHello', tut: true, asleep: false, booting: false, tilt: 0, ui: 0, flat: false, conn: 'phone', stackIx: 0, approvals: this.seed(), cardId: 'a1', incoming: false, code: '', tries: 5, codeErr: false, unlockedUntil: 0, toast: null, happyUntil: 0, recSecs: 0, talkStack: 'Personal', battery: 72, charging: false, ringRec: false, quiet: false, prefs: { raise: true, vibe: true, timeout: 15, bright: 80, alwaysOn: false }, buzzN: 0, buzzKind: 'none yet', btnDown: false, queue: 0, result: null, erasing: false, petUntil: 0, petX: 233, petY: 200, petN: 0, petAt: 0, ripN: 0, powered: true, pwrDown: false, syncing: false, quietFrom: 0, quietUntil: 0, quietTick: 0, wrote: false };
     const home = { screen: 'home', tut: false };
     const P = {
       off: { asleep: true }, obPair: { screen: 'obPair' }, obReady: { screen: 'obReady' },
@@ -461,7 +461,7 @@ class Component extends DCLogic {
     this.after(() => this.upd({ asleep: false }), 500);
     this.after(() => this.upd({ booting: false }), 1500);
   }
-  go(screen, extra) { this.upd(Object.assign({ screen: screen, asleep: false }, extra || {})); this.poke(); }
+  go(screen, extra) { this.upd(Object.assign({ screen: screen, asleep: false, wrote: screen === 'answer' && this.S.wrote }, extra || {})); this.poke(); }
   poke() {
     if (!this.live()) return;
     clearTimeout(this.idleT);
@@ -709,6 +709,7 @@ class Component extends DCLogic {
       this.toast('Personal needs you', () => this.openCard('a3'));
       return;
     }
+    if (kind === 'bro') { this.buzz('double'); if (S.screen === 'home' || S.asleep) this.go('answer', { wrote: true }); else this.toast('Three meetings today. The first is in two hours.'); return; }
     if (kind === 'done') { this.buzz('short'); this.happy(); if (S.asleep) this.wake(); this.toast('Done · reply sent to Mario'); return; }
     if (kind === 'ring') { const on = !S.ringRec; this.upd({ ringRec: on }); if (on && !S.tut) { this.buzz('short'); if (S.asleep) this.go('home'); this.toast('Your ring is recording'); } return; }
     if (kind === 'low') { this.upd({ battery: 12 }); this.buzz('long'); if (S.asleep) this.wake(); this.toast('12% left · charge me soon'); return; }
@@ -953,7 +954,8 @@ class Component extends DCLogic {
       Personal: { q: "When's my call with Giulia?", a: "Tomorrow at 10:30, on Meet. I'll nudge you ten minutes before." },
       BRUM: { q: 'How did sign-ups go yesterday?', a: '312 new sign-ups, 8% more than Monday. Most came from TikTok.' }
     };
-    const ans = S.tut ? { q: 'Hi Bro', a: "Hey Bart. Nice to meet you. I'm all yours.", hint: 'Press to go on' } : Object.assign({ hint: 'Press to close' }, answers[S.talkStack] || answers.Personal);
+    const wrote = { head: 'wrote', q: 'Personal, 7:30', a: 'Three meetings today. The first is in two hours. 1. 9:30 Call with Marco  2. 11:00 Dentist  3. 16:00 Pin review', hint: 'Press to close' };
+    const ans = S.wrote ? wrote : S.tut ? { q: 'Hi Bro', a: "Hey Bart. Nice to meet you. I'm all yours.", hint: 'Press to go on' } : Object.assign({ hint: 'Press to close' }, answers[S.talkStack] || answers.Personal);
     const R = this.rnd(5), bars = Array.from({ length: 18 }, (_, i) => ({ h: Math.round(8 + R() * 22), dur: (.7 + R() * .6).toFixed(2), d: (-(i % 7) * .13).toFixed(2) }));
     const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((dg, i) => { const ang = (-90 + i * 36) * Math.PI / 180; return { d: dg, x: Math.round(233 + 180 * Math.cos(ang)), y: Math.round(233 + 180 * Math.sin(ang)), tap: () => this.digit(dg) }; });
     const tilt = S.tilt, flat = !!S.flat;
@@ -988,7 +990,7 @@ class Component extends DCLogic {
     ];
     const ev = (label, on, tap) => ({ label: label, on: on ? 'true' : 'false', cls: on ? 'on' : '', tap: tap });
     const events = [
-      ev('Pick it up', false, () => this.event('lift')), ev('Bro needs you', false, () => this.event('needs')), ev('Bro finished', false, () => this.event('done')),
+      ev('Pick it up', false, () => this.event('lift')), ev('Bro needs you', false, () => this.event('needs')), ev('Bro finished', false, () => this.event('done')), ev('Bro writes', false, () => this.event('bro')),
       ev('Ring is recording', S.ringRec, () => this.event('ring')), ev('Battery low', false, () => this.event('low')),
       ev('On the charger', S.charging, () => this.event('charge')), ev('iPhone accepts', false, () => this.event('pair'))
     ];
@@ -1015,7 +1017,7 @@ class Component extends DCLogic {
       recHead: 'Recording · ' + (S.tut ? 'Personal' : curStack), recTime: recTime, bars: bars,
       recHint: S.tut ? 'Say something. Press twice to stop.' : 'Press twice to stop',
       savedSub: S.tut ? 'It goes to your notes in Halo.' : (S.conn === 'none' ? "I'll send it when we're back." : 'On its way to your notes in Halo.'),
-      talkStack: S.talkStack, answer: ans,
+      talkStack: S.talkStack, answer: ans, answerHead: S.wrote ? 'wrote' : S.talkStack, answerQ: S.wrote ? ans.q : '“' + ans.q + '”',
       quickHead: (S.conn === 'phone' ? 'iPhone' : S.conn === 'wifi' ? 'Wi-Fi' : 'Offline') + ' · ' + (S.charging ? 'Charging ' : 'Battery ') + S.battery + '%', quick: quick,
       settings: settings, nets: nets, about: about,
       eraseOff: S.erasing ? 0 : 100, eraseDur: S.erasing ? 1.8 : .3,
