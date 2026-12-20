@@ -864,13 +864,27 @@ class Component extends DCLogic {
     this.scanDraw(c, P, g, t, k);
     c.ctx.putImageData(c.img, 0, 0);
   }
+  meltRow(at, y, row, t) {
+    const cl = v => Math.max(0, Math.min(1, v)), tick = Math.floor(t * 7), rate = .35;
+    const fade = Math.pow(cl((at - y) / 90), 1.5), band = cl((y - (at - 104)) / 40) * cl((at + 30 - y) / 30);
+    const slip = this.hash(row, tick, 13) < .2 * rate * band ? 2 * Math.round((this.hash(row, tick, 29) - .5) * 22) : 0;
+    return { at, y, row, tick, fade, band, slip, reach: 233 * (.25 + .75 * fade), flash: y < at + 44 && this.hash(row, tick, 41) < .1 * rate };
+  }
+  meltAt(m, x, feature) {
+    const cl = v => Math.max(0, Math.min(1, v)), base = m.fade * cl((m.reach - Math.abs(x - 233)) / 60);
+    if (feature) return base;
+    if (m.band > 0 && this.hash(Math.floor(x / 18), m.row, m.tick) < .14 * .35 * m.band) return 0;
+    if (base < .05 && m.flash && this.hash(Math.floor(x / 26), m.row, m.tick + 3) < .45) return .55 * cl((m.at + 44 - m.y) / 50);
+    return base;
+  }
   scanDraw(c, P, g, t, k) {
     const L = Math.max(3, Math.round(8 * k)), vspan = (c.vspan || 140) * k, my = g.cy + 22 * g.s, buf = c.buf, W = c.w, H = c.h, ink = c.ink;
     const put = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const A = Math.round(Math.min(1, a) * 255), i = y * W + x; if (A > (buf[i] >>> 24)) buf[i] = ((A << 24) | ink) >>> 0; };
     const gseed = Math.floor(t * 6) % 991 + 3, ramp = 34 * Math.max(.4, k), R = c.round ? W / 2 - 6 : 0;
     for (let y0 = ((g.cy % L) + L) % L; y0 < H; y0 += L) {
-      const vy = Math.abs(y0 - g.cy) / vspan, kp = c.keep ? Math.max(0, Math.min(1, Math.max(c.keep[0] - y0, y0 - c.keep[1]) / 22)) : 1;
-      if (vy >= 1 || kp <= 0) continue;
+      const mr = c.melt && this.S.screen === 'home' && !this.rm() ? this.meltRow(c.melt, y0, y0 / L, t) : null;
+      const vy = Math.abs(y0 - g.cy) / vspan, kp = mr ? 1 : c.keep ? Math.max(0, Math.min(1, Math.max(c.keep[0] - y0, y0 - c.keep[1]) / 22)) : 1;
+      if (vy >= 1 || kp <= 0 || (mr && mr.fade <= 0 && !mr.flash && y0 > g.cy)) continue;
       let lo = 0, hi = W - 2;
       if (R) { const dyc = y0 - H / 2, half = Math.sqrt(Math.max(0, R * R - dyc * dyc)); lo = Math.max(0, W / 2 - half); hi = Math.min(W - 2, W / 2 + half); }
       const row = y0 / L, cut0 = lo + this.hash(row, 2, 7) * ramp * 1.3, cut1 = (W - 2 - hi) + this.hash(row, 5, 3) * ramp * 1.3, rowVar = .7 + .6 * this.hash(row, 9, 1), vf = (1 - Math.pow(vy, 2.5)) * kp;
@@ -881,14 +895,17 @@ class Component extends DCLogic {
         const prof = (.45 + .55 * Math.pow(Math.cos(Math.min(1, ex) * Math.PI / 2), 1.3)) * vf * edge * (.8 + .4 * this.hash(Math.floor(x / 14), row, 11));
         let best = 0, off = 0;
         for (let j = -2; j <= 2; j++) { const o = j * L / 4, v = this.field(x + 1, y0 + o, P, g, t, 2.5 * k); if (v > best) { best = v; off = o; } }
-        const w = this.waveAt(c, x, y0);
+        const m = mr ? this.meltAt(mr, x, best > .35) : 1;
+        if (m <= .01) continue;
+        const sx = mr && best <= .35 ? x + mr.slip : x;
+        const w = this.waveAt(c, x, y0) * m;
         let yc = y0 + off * best - w * 8 * k;
         if (P.talk > .01) yc += P.talk * 2.6 * k * Math.sin(x * .21 - t * 9) * Math.exp(-Math.pow((y0 - my) / (26 * k), 2));
         const face = best > .35, th = .5 + L * .55 * best + w * 1.6;
-        const a = face ? .92 * P.dim : Math.min(.95, (.16 + .62 * prof * rowVar + .7 * w) * P.dim);
+        const a = (face ? .92 * P.dim : Math.min(.95, (.16 + .62 * prof * rowVar + .7 * w) * P.dim)) * m;
         const n = face || prof > .45 || w > .3 ? 2 : 1, y1 = Math.round(yc - th + .5), y2 = Math.max(y1, Math.round(yc + th - .5));
-        for (let yy = y1; yy <= y2; yy++) for (let i = 0; i < n; i++) put(x + i, yy, a);
-        if (w > .08 && !face) for (let yy = y0 + 2; yy < y0 + L - 1; yy += 2) if (this.hash(x / 2 + 5, yy / 2 + 9, gseed) < w * .42) put(x, yy, .5 * P.dim);
+        for (let yy = y1; yy <= y2; yy++) for (let i = 0; i < n; i++) put(sx + i, yy, a);
+        if (w > .08 && !face) for (let yy = y0 + 2; yy < y0 + L - 1; yy += 2) if (this.hash(x / 2 + 5, yy / 2 + 9, gseed) < w * .42) put(sx, yy, .5 * P.dim);
       }
     }
   }
@@ -982,7 +999,7 @@ class Component extends DCLogic {
       hasRipple: S.ripN > 0, rippleCls: S.ripN % 2 ? 'rippleA' : 'rippleB', rippleX: Math.round(S.petX), rippleY: Math.round(S.petY),
       hasToast: !!S.toast, toastText: S.toast || '', toastTap: () => { const f = this.toastTapFn; this.upd({ toast: null }); if (f) f(); },
       toPair: () => this.toPair(),
-      faceHomeRef: this.canvasRef('faceHome', { cx: 233, cy: 196, s: 2.05, vspan: 210, round: true, keep: [292, 380] }),
+      faceHomeRef: this.canvasRef('faceHome', { cx: 233, cy: 196, s: 2.05, vspan: 210, round: true, keep: [292, 380], melt: 300 }),
       faceVoiceRef: this.canvasRef('faceVoice', { cx: 233, cy: 200, s: 2.35, vspan: 180, round: true, keep: [360, 402] }),
       faceSmallRef: this.canvasRef('faceSmall', { cx: 70, cy: 50, s: .78, vspan: 110 }),
       btnDown: e => { if (e && e.preventDefault) e.preventDefault(); this.btnPress(true); },
