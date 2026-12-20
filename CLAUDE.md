@@ -1,0 +1,29 @@
+# Halo Pin
+
+Repo `bartofactory/halo-pin` (pubblico, GitHub Pages: https://bartofactory.github.io/halo-pin/), in
+`~/Documents/Dev/labs/halo/pin`. Fino al 20/12/2026 si chiamava `ai-pin`: il vecchio indirizzo
+`bartofactory.github.io/ai-pin/` non risponde più. La mappa di tutto il sistema sta in `../CLAUDE.md`.
+
+Il pin è un ciottolo da 41 x 50 x 23 mm con AMOLED tondo, IMU a 6 assi, microfono e fotocamera con
+interruttore fisico. È un client di Bro: parla con l'edge del server come l'app (`../server`, requisiti
+DI-1..DI-6, protocollo voce per firmware ESP32 aperti, DI-5). Finora esiste solo il sito di progetto,
+scritto dal bro precedente tra l'11 e il 14/12/2026: guida agli acquisti a Huaqiangbei, 3D forma B,
+assemblaggio, firmware, render Blender.
+
+## Struttura
+
+| File | Cosa contiene |
+|---|---|
+| `index.html` | Progetto, requisiti, scelte e costi, con i render |
+| `3d.html`, `lib/` | Modello 3D in three.js (Pezzi, Sul tavolo, UI dritta) |
+| `pin.js` | Geometria e pezzi: unica fonte per 3D, sezioni e tabelle |
+| `lista.html`, `mappa.html`, `mercato.html` | Cosa comprare, dove, ricerca di mercato |
+| `assemblaggio.html`, `schema.html`, `firmware.html` | Montaggio, schema elettrico, software |
+| `img/` | Render (Cycles), asset CC0 |
+
+## Regole
+
+- Le regole comuni (niente trattini lunghi, codice e nomi in inglese, coerenza tra specifiche e codice)
+  stanno in `../CLAUDE.md`.
+- Un push su `main` pubblica il sito: si fa solo dopo il sì di Bart.
+- Il firmware vero, quando partirà, va in `firmware/` in questo repo e segue le regole di codice del server.
