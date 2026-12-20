@@ -1,0 +1,1029 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Halo Pin: prototype</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./pin.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="pin-root" style="width: {{rootW}}px; height: {{rootH}}px">
+  <div style="position: absolute; left: 0; top: 0; width: {{stageW}}px; height: {{rootH}}px; display: flex; align-items: center; justify-content: center">
+    <div class="pebble {{buzzCls}}" style="transform: rotate({{tilt}}deg)">
+      <button type="button" class="boot {{bootCls}}" style="left: 497px; top: 106px; transform: rotate(-30deg)" aria-label="Button on the pin. Press, press twice, or hold" onPointerDown="{{btnDown}}" onPointerUp="{{btnUp}}" onPointerLeave="{{btnLeave}}" onKeyDown="{{btnKeyDown}}" onKeyUp="{{btnKeyUp}}"></button>
+      <button type="button" class="boot pwr {{pwrCls}}" style="left: 25px; top: 106px; transform: rotate(30deg)" aria-label="Power button. Hold to turn the pin on or off, press to turn the screen off" onPointerDown="{{pwrDown}}" onPointerUp="{{pwrUp}}" onPointerLeave="{{pwrLeave}}" onKeyDown="{{pwrKeyDown}}" onKeyUp="{{pwrKeyUp}}"></button>
+      <div class="screen" onPointerDown="{{swDown}}" onPointerUp="{{swUp}}">
+        <div class="ui" style="transform: rotate({{uiRot}}deg)">
+
+          <sc-if value="{{is.obHello}}" hint-placeholder-val="{{ true }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 63px; right: 63px; top: 300px; text-align: center">
+                <div class="serif lift l2" style="font-size: 40px; line-height: 1.05">Hi. I'm Bro.</div>
+                <div class="lift l3 dim" style="margin-top: 10px; font-size: 17px; line-height: 1.35">Press my button once.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obDouble}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 63px; right: 63px; top: 300px; text-align: center">
+                <div class="serif lift" style="font-size: 32px; line-height: 1.08">Good. That wakes me.</div>
+                <div class="lift l2 dim" style="margin-top: 10px; font-size: 17px; line-height: 1.35">Now press it twice, quickly.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obHold}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 63px; right: 63px; top: 300px; text-align: center">
+                <div class="serif lift" style="font-size: 32px; line-height: 1.08">Saved to your notes.</div>
+                <div class="lift l2 dim" style="margin-top: 10px; font-size: 17px; line-height: 1.35">Now hold the button and talk to me.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obTurn}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 70px">
+              <svg class="lift bob" width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M46 28a18 18 0 1 1-6-13.4"/><path d="M41 6v9h-9"/></svg>
+              <div class="serif lift l1" style="margin-top: 18px; font-size: 34px; line-height: 1.05">I stay upright.</div>
+              <div class="lift l2 dim" style="margin-top: 10px; font-size: 17px; line-height: 1.35">Turn me any way you like.</div>
+              <button type="button" class="pill lift l3" style="margin-top: 26px" onClick="{{toPair}}">Got it</button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obPair}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 60px">
+              <div class="spinRing"></div>
+              <div class="caps lift dim">Meet your iPhone</div>
+              <div class="serif tab lift l1" style="margin-top: 14px; font-size: 68px; line-height: 1">482 913</div>
+              <div class="lift l2 dim" style="margin-top: 16px; font-size: 16px; line-height: 1.4">On your iPhone, open Halo and tap Add a device.</div>
+              <div class="caps lift l3" style="margin-top: 18px; color: var(--ink3); font-size: 11px">Waiting for your iPhone</div>
+                <div class="lift l3" style="margin-top: 8px; color: var(--ink3); font-size: 12px">Press to pair later</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obPaired}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 60px; right: 60px; top: 300px; text-align: center">
+                <div class="serif lift" style="font-size: 30px; line-height: 1.08">Connected.</div>
+                <div class="lift l2 dim" style="margin-top: 10px; font-size: 16px; line-height: 1.35">Your iPhone and I are paired. Pick an approval code in Halo.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.obReady}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 80px">
+              <div class="serif lift" style="font-size: 46px; line-height: 1">You're set.</div>
+              <div class="lift l1" style="margin-top: 22px; display: grid; grid-template-columns: 54px auto; row-gap: 12px; align-items: center; text-align: left; font-size: 17px">
+                <span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 5px; background: var(--ink)"></span></span><span>Press · wake</span>
+                <span style="display: flex; gap: 5px"><span style="width: 10px; height: 10px; border-radius: 5px; background: var(--ink)"></span><span style="width: 10px; height: 10px; border-radius: 5px; background: var(--ink)"></span></span><span>Press twice · record</span>
+                <span style="display: flex"><span style="width: 34px; height: 10px; border-radius: 5px; background: var(--ink)"></span></span><span>Hold · talk to me</span>
+              </div>
+              <div class="lift l3 dim" style="margin-top: 22px; font-size: 15px">Press to start.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.bye}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 60px; right: 60px; top: 306px; text-align: center">
+                <div class="serif lift" style="font-size: 36px; line-height: 1.05">See you.</div>
+                <div class="lift l1 dim" style="margin-top: 8px; font-size: 15px; line-height: 1.35">Hold the side button to wake me up.</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.home}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <div style="position: absolute; left: 0; right: 0; top: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <div class="tab" style="font-size: 17px; font-weight: 600">{{time}}</div>
+                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2)">
+                  <sc-if value="{{ringRec}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 5px; color: var(--rec)"><span class="recDot" style="width: 7px; height: 7px"></span>Ring</span></sc-if>
+                  <span style="display: flex; align-items: center; gap: 4px">
+                    <sc-if value="{{connPhone}}" hint-placeholder-val="{{ true }}"><svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="iPhone"><rect x="2" y="1" width="8" height="12" rx="2"/></svg></sc-if>
+                    <sc-if value="{{connWifi}}" hint-placeholder-val="{{ false }}"><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Wi-Fi"><path d="M1.5 4.5a9 9 0 0 1 12 0M3.8 7a5.5 5.5 0 0 1 7.4 0"/><circle cx="7.5" cy="10" r=".9" fill="currentColor"/></svg></sc-if>
+                    <sc-if value="{{connNone}}" hint-placeholder-val="{{ false }}"><span>Offline</span></sc-if>
+                  </span>
+                  <span class="tab">{{battery}}%</span>
+                </div>
+              </div>
+              <div style="position: absolute; left: 60px; right: 60px; top: 312px; text-align: center">
+                <button type="button" class="serif tapp" style="font-size: 30px; line-height: 1.08" onClick="{{openNeeds}}">{{homeLine}}</button>
+                <div class="dim" style="margin-top: 6px; font-size: 15px">{{homeSub}}</div>
+              </div>
+              <div style="position: absolute; left: 0; right: 0; top: 398px; display: flex; align-items: center; justify-content: center; gap: 14px">
+                <button type="button" class="tapp" style="width: 28px; height: 28px; color: var(--ink3)" aria-label="Previous stack" onClick="{{prevStack}}"><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 2 2 7l5 5"/></svg></button>
+                <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 90px">
+                  <sc-if value="{{stackP}}" hint-placeholder-val="{{ true }}"><div class="lift" style="font-size: 15px; font-weight: 600">Personal</div></sc-if><sc-if value="{{stackB}}" hint-placeholder-val="{{ false }}"><div class="lift" style="font-size: 15px; font-weight: 600">BRUM</div></sc-if>
+                  <div style="display: flex; gap: 5px"><sc-for list="{{stackDots}}" as="d" hint-placeholder-count="2"><span class="dot {{d.cls}}"></span></sc-for></div>
+                </div>
+                <button type="button" class="tapp" style="width: 28px; height: 28px; color: var(--ink3)" aria-label="Next stack" onClick="{{nextStack}}"><svg width="10" height="14" viewBox="0 0 10 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m3 2 5 5-5 5"/></svg></button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.needs}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <div class="round-list">
+                <div style="padding: 112px 74px 150px; text-align: center">
+                  <div class="caps dim">Needs you · {{needsCount}}</div>
+                  <sc-for list="{{needs}}" as="a" hint-placeholder-count="2">
+                    <button type="button" class="row tapp" style="margin-top: 10px" onClick="{{a.open}}">
+                      <div class="caps" style="color: var(--ink3); font-size: 11px">{{a.stack}}</div>
+                      <div class="serif" style="margin-top: 4px; font-size: 27px; line-height: 1.08">{{a.title}}</div>
+                      <div class="dim" style="margin-top: 4px; font-size: 14px">{{a.line}}</div>
+                    </button>
+                  </sc-for>
+                  <sc-if value="{{needsEmpty}}" hint-placeholder-val="{{ false }}"><div class="serif" style="margin-top: 70px; font-size: 30px">Nothing needs you.</div></sc-if>
+                  <div style="margin-top: 18px; font-size: 13px; color: var(--ink3)">Swipe right to go back</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.card}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 66px">
+              <div class="caps lift dim">{{card.head}}</div>
+              <div class="serif lift l1" style="margin-top: 12px; font-size: 36px; line-height: 1.04">{{card.title}}</div>
+              <div class="lift l2 dim" style="margin-top: 8px; font-size: 16px; line-height: 1.35">{{card.line}}</div>
+              <button type="button" class="pill lift l3" style="margin-top: 22px; min-width: 190px" onClick="{{approve}}">
+                <sc-if value="{{locked}}" hint-placeholder-val="{{ true }}"><svg width="13" height="15" viewBox="0 0 13 15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="1.5" y="6.5" width="10" height="7.5" rx="2"/><path d="M3.8 6.5V4.6a2.7 2.7 0 0 1 5.4 0v1.9"/></svg></sc-if>
+                Approve
+              </button>
+              <div class="lift l4" style="margin-top: 8px; display: flex; gap: 6px; font-size: 16px; font-weight: 500">
+                <button type="button" class="tapp" style="padding: 12px 14px; color: var(--no)" onClick="{{reject}}">No</button>
+                <button type="button" class="tapp" style="padding: 12px 14px; color: var(--ink2)" onClick="{{openInApp}}">Open in app</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.code}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <sc-for list="{{keys}}" as="k" hint-placeholder-count="10">
+                <button type="button" class="key tab tapp" style="left: {{k.x}}px; top: {{k.y}}px" onClick="{{k.tap}}">{{k.d}}</button>
+              </sc-for>
+              <div class="center" style="pointer-events: none">
+                <div class="caps dim">Approval code</div>
+                <div class="{{codeCls}}" style="margin-top: 16px; display: flex; gap: 14px">
+                  <sc-for list="{{codeDots}}" as="c" hint-placeholder-count="4"><span class="codeDot {{c.cls}}"></span></sc-for>
+                </div>
+                <div style="margin-top: 14px; height: 18px; font-size: 14px; color: var(--no)">{{codeMsg}}</div>
+                <div style="margin-top: 4px; display: flex; gap: 4px; pointer-events: auto">
+                  <button type="button" class="tapp" style="padding: 8px 10px; font-size: 14px; color: var(--ink2)" onClick="{{codeBack}}">Delete</button>
+                  <button type="button" class="tapp" style="padding: 8px 10px; font-size: 14px; color: var(--ink2)" onClick="{{codeCancel}}">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.result}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <sc-if value="{{resultFace}}" hint-placeholder-val="{{ false }}"><canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas></sc-if>
+              <sc-if value="{{resultIcon}}" hint-placeholder-val="{{ true }}">
+                <div style="position: absolute; left: 0; right: 0; top: 120px; display: flex; justify-content: center">
+                  <div class="lift" style="width: 92px; height: 92px; border-radius: 46px; border: 1.5px solid var(--hair); display: flex; align-items: center; justify-content: center">
+                    <sc-if value="{{resultNo}}" hint-placeholder-val="{{ false }}"><svg class="check" width="34" height="34" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 10l14 14M24 10 10 24"/></svg></sc-if>
+                    <sc-if value="{{resultNote}}" hint-placeholder-val="{{ false }}"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="12" height="19" rx="6"/><path d="M4 16a11 11 0 0 0 22 0M15 27v5"/></svg></sc-if>
+                    <sc-if value="{{resultPhone}}" hint-placeholder-val="{{ false }}"><svg width="26" height="38" viewBox="0 0 26 38" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="22" height="34" rx="5"/><path d="M10 31h6" stroke-linecap="round"/></svg></sc-if>
+                    <sc-if value="{{resultLock}}" hint-placeholder-val="{{ false }}"><svg width="28" height="34" viewBox="0 0 28 34" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="14" width="22" height="17" rx="4"/><path d="M8 14V9a6 6 0 0 1 12 0v5"/></svg></sc-if>
+                  </div>
+                </div>
+              </sc-if>
+              <div style="position: absolute; left: 66px; right: 66px; top: 300px; text-align: center">
+                <div class="serif lift l1" style="font-size: 34px; line-height: 1.05">{{result.title}}</div>
+                <div class="lift l2 dim" style="margin-top: 8px; font-size: 16px; line-height: 1.35">{{result.sub}}</div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.rec}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center">
+              <div class="recHalo"></div>
+              <div style="display: flex; align-items: center; gap: 10px"><span class="recDot"></span><span class="caps dim">{{recHead}}</span></div>
+              <div class="serif tab" style="margin-top: 8px; font-size: 92px; line-height: 1">{{recTime}}</div>
+              <div style="margin-top: 14px; height: 30px; display: flex; align-items: center; gap: 4px">
+                <sc-for list="{{bars}}" as="b" hint-placeholder-count="18"><span class="bar" style="height: {{b.h}}px; animation-duration: {{b.dur}}s; animation-delay: {{b.d}}s"></span></sc-for>
+              </div>
+              <div class="dim" style="margin-top: 22px; font-size: 15px; max-width: 250px; line-height: 1.35">{{recHint}}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.saved}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 70px">
+              <svg class="check" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="30" stroke="var(--hair)" stroke-width="1.5"/><path d="M20 33l8 8 16-17"/></svg>
+              <div class="serif lift l1" style="margin-top: 18px; font-size: 36px; line-height: 1.05">Saved · {{recTime}}</div>
+              <div class="lift l2 dim" style="margin-top: 8px; font-size: 16px; line-height: 1.35">{{savedSub}}</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.voice}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <canvas ref="{{faceVoiceRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
+              <sc-if value="{{is.talk}}" hint-placeholder-val="{{ true }}">
+                <div style="position: absolute; left: 60px; right: 60px; top: 340px; text-align: center">
+                  <div class="caps lift dim">Listening · {{talkStack}}</div>
+                  <div class="lift l1" style="margin-top: 8px; font-size: 15px; color: var(--ink3)">Let go when you're done.</div>
+                </div>
+              </sc-if>
+              <sc-if value="{{is.think}}" hint-placeholder-val="{{ false }}">
+                <div class="serif lift" style="position: absolute; left: 0; right: 0; top: 336px; text-align: center; font-size: 30px">Thinking…</div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.answer}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <div class="round-list">
+                <div style="padding: 54px 70px 150px; text-align: center; display: flex; flex-direction: column; align-items: center">
+                  <canvas ref="{{faceSmallRef}}" width="140" height="100" aria-hidden="true" style="width: 140px; height: 100px"></canvas>
+                  <div class="caps dim" style="margin-top: 2px">Bro · {{talkStack}}</div>
+                  <div class="lift" style="margin-top: 14px; font-size: 15px; color: var(--ink3); font-style: italic">“{{answer.q}}”</div>
+                  <div class="lift l1" style="margin-top: 10px; font-size: 22px; line-height: 1.38; font-weight: 500">{{answer.a}}</div>
+                  <div class="lift l2" style="margin-top: 18px; font-size: 13px; color: var(--ink3)">{{answer.hint}}</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.quick}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center">
+              <div class="caps dim lift">{{quickHead}}</div>
+              <div class="lift l1" style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+                <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+                  <button type="button" class="tapp" style="width: 116px; height: 96px; border-radius: 30px; background: {{q.bg}}; color: {{q.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-size: 13px; font-weight: 600" onClick="{{q.tap}}" aria-pressed="{{q.on}}">
+                    <span style="font-size: 17px; font-weight: 600">{{q.big}}</span><span style="opacity: .75">{{q.label}}</span>
+                  </button>
+                </sc-for>
+              </div>
+              <div class="lift l2" style="margin-top: 16px; font-size: 13px; color: var(--ink3)">Swipe up to close</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.settings}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <div class="round-list">
+                <div style="padding: 100px 72px 160px; text-align: center">
+                  <div class="serif" style="font-size: 34px">Settings</div>
+                  <sc-for list="{{settings}}" as="s" hint-placeholder-count="8">
+                    <button type="button" class="row tapp" style="padding: 11px 0" onClick="{{s.tap}}">
+                      <div style="font-size: 17px; font-weight: 500; color: {{s.color}}">{{s.label}}</div>
+                      <div class="dim" style="margin-top: 2px; font-size: 14px">{{s.value}}</div>
+                    </button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.wifi}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <div class="round-list">
+                <div style="padding: 104px 76px 150px; text-align: center">
+                  <div class="serif" style="font-size: 34px">Wi-Fi</div>
+                  <sc-for list="{{nets}}" as="n" hint-placeholder-count="3">
+                    <button type="button" class="row tapp" style="padding: 11px 0" onClick="{{n.tap}}">
+                      <div style="font-size: 17px; font-weight: 500">{{n.name}}</div>
+                      <div style="margin-top: 2px; font-size: 14px; color: {{n.color}}">{{n.state}}</div>
+                    </button>
+                  </sc-for>
+                  <div class="dim" style="margin-top: 14px; font-size: 14px; line-height: 1.4">Add networks from Halo on your iPhone. With no known Wi-Fi around, I talk to Bro through your iPhone.</div>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.about}}" hint-placeholder-val="{{ false }}">
+            <div class="scr">
+              <div class="round-list">
+                <div style="padding: 100px 74px 150px; text-align: center">
+                  <div class="serif" style="font-size: 34px">About</div>
+                  <sc-for list="{{about}}" as="r" hint-placeholder-count="6">
+                    <div style="padding: 9px 0"><div class="caps" style="font-size: 11px; color: var(--ink3)">{{r.k}}</div><div style="margin-top: 3px; font-size: 16px">{{r.v}}</div></div>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.erase}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center" style="padding: 0 70px">
+              <div class="serif lift" style="font-size: 34px; line-height: 1.05">Erase this pin?</div>
+              <div class="lift l1 dim" style="margin-top: 8px; font-size: 15px; line-height: 1.4">Notes still waiting, Wi-Fi and pairing go. Bro forgets this pin.</div>
+              <button type="button" class="lift l2 tapp" style="position: relative; margin-top: 20px; width: 112px; height: 112px; border-radius: 56px; color: var(--no); font-size: 15px; font-weight: 600" onPointerDown="{{eraseDown}}" onPointerUp="{{eraseUp}}" onPointerLeave="{{eraseUp}}" aria-label="Hold to erase">
+                <svg width="112" height="112" viewBox="0 0 112 112" style="position: absolute; left: 0; top: 0; transform: rotate(-90deg)" aria-hidden="true"><circle cx="56" cy="56" r="52" fill="none" stroke="var(--hair)" stroke-width="3"/><circle cx="56" cy="56" r="52" fill="none" stroke="var(--no)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset: {{eraseOff}}; transition: stroke-dashoffset {{eraseDur}}s linear"/></svg>
+                Hold
+              </button>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{is.charging}}" hint-placeholder-val="{{ false }}">
+            <div class="scr center">
+              <svg width="466" height="466" viewBox="0 0 466 466" style="position: absolute; left: 0; top: 0; transform: rotate(-90deg)" aria-hidden="true"><circle cx="233" cy="233" r="220" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle class="arc-fill" cx="233" cy="233" r="220" fill="none" stroke="var(--good)" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset: {{chargeOff}}"/></svg>
+              <div class="caps lift" style="color: var(--good)">Charging</div>
+              <div class="serif tab lift l1" style="margin-top: 6px; font-size: 104px; line-height: 1">{{battery}}%</div>
+              <div class="lift l2 dim" style="margin-top: 8px; font-size: 15px">Full in about 40 minutes</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{hasRipple}}" hint-placeholder-val="{{ false }}"><div class="ripple {{rippleCls}}" style="left: {{rippleX}}px; top: {{rippleY}}px"></div></sc-if>
+          <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+            <button type="button" class="toast" onClick="{{toastTap}}">{{toastText}}</button>
+          </sc-if>
+        </div>
+        <sc-if value="{{showGlow}}" hint-placeholder-val="{{ false }}"><div class="hint-glow" style="left: 360px; top: 41px"></div></sc-if>
+        <div class="glass-edge"></div>
+        <div class="veil {{veilCls}}"></div>
+      </div>
+    </div>
+  </div>
+
+  <sc-if value="{{showPanel}}" hint-placeholder-val="{{ true }}">
+    <div class="panel" style="left: 660px">
+      <div>
+        <h1 class="serif" style="margin: 0; font-size: 52px; line-height: 1; letter-spacing: -.02em">Halo Pin</h1>
+        <p style="margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: #5F5F68; max-width: 500px">Press Play, then use the button on the pin like the real one: click, double click, or keep it pressed. Drag on the screen to swipe.</p>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px">
+        <div>
+          <div class="caps">The button</div>
+          <div class="legend" style="margin-top: 10px; grid-template-columns: 112px minmax(0, 1fr)">
+            <b>Press</b><span>Wake, back, sleep</span>
+            <b>Press twice</b><span>Record, stop</span>
+            <b>Hold</b><span>Talk to Bro</span>
+            <b>Side, hold 2 s</b><span>Turn on or off</span>
+          </div>
+          <div style="margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px">
+            <button type="button" class="chip" onClick="{{simPress}}">Press</button>
+            <button type="button" class="chip" onClick="{{simDouble}}">Twice</button>
+            <button type="button" class="chip" onClick="{{simHold}}">Hold 2 s</button>
+            <button type="button" class="chip" onClick="{{simPower}}">{{powerLabel}}</button>
+          </div>
+        </div>
+        <div>
+          <div class="caps">The screen</div>
+          <div class="legend" style="margin-top: 10px; grid-template-columns: 112px minmax(0, 1fr)">
+            <b>Swipe up</b><span>Needs you</span>
+            <b>Swipe down</b><span>Quick panel</span>
+            <b>Sideways</b><span>Switch stack</span>
+            <b>Swipe right</b><span>Back</span>
+            <b>Touch the face</b><span>Bro looks, smiles</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><div class="caps">Turn it</div><div class="tab" style="font-size: 13px; color: #5F5F68">{{tiltLabel}}</div></div>
+        <input class="turn" type="range" min="-180" max="180" step="1" value="{{tilt}}" onChange="{{onTilt}}" aria-label="Turn the pin" style="margin-top: 10px">
+        <label style="margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #0A0A0B"><input type="checkbox" checked="{{flat}}" onChange="{{onFlat}}"> Lying flat on the table: the screen keeps its angle</label>
+      </div>
+      <div>
+        <div class="caps">What happens</div>
+        <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px">
+          <sc-for list="{{events}}" as="e" hint-placeholder-count="6"><button type="button" class="chip {{e.cls}}" onClick="{{e.tap}}" aria-pressed="{{e.on}}">{{e.label}}</button></sc-for>
+        </div>
+        <div style="margin-top: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+          <span style="font-size: 14px; color: #5F5F68; margin-right: 4px">Talks to Bro through</span>
+          <sc-for list="{{conns}}" as="c" hint-placeholder-count="3"><button type="button" class="chip {{c.cls}}" onClick="{{c.tap}}" aria-pressed="{{c.on}}">{{c.label}}</button></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap">
+        <span class="caps" style="margin-right: 6px">Start over</span>
+        <button type="button" class="chip" onClick="{{restart}}">First boot</button>
+        <button type="button" class="chip" onClick="{{skip}}">Skip to Home</button>
+      </div>
+      <div style="margin-top: auto; font-size: 13px; line-height: 1.5; color: #74747E">Demo approval code: 2580. Last vibration: {{lastBuzz}}. The real pin runs this on a Waveshare ESP32-S3 AMOLED 1.75, 466 × 466.</div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"preset":{"editor":"enum","options":["flow","off","bye","back","obHello","obPair","obReady","home","homeCalm","offline","ringRec","needs","card","incoming","code","approved","rec","saved","talk","think","answer","quick","settings","wifi","about","erase","charging"],"default":"flow","section":"Prototype"},"bare":{"editor":"boolean","default":false,"section":"Prototype"},"$preview":{"width":1240,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.T = [];
+    this.mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.onMq = () => this.loop();
+    if (this.mq && this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+    if (this.live()) this.boot();
+  }
+  componentWillUnmount() {
+    (this.T || []).forEach(clearTimeout); clearInterval(this.recT); clearInterval(this.turnT);
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+    if (this.raf && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.raf);
+    Object.keys(this.C || {}).forEach(k => this.canvasOff(k));
+  }
+  componentDidUpdate() { this.loop(); }
+  rm() { return !!(this.mq && this.mq.matches); }
+  live() { return (this.props.preset || 'flow') === 'flow'; }
+  after(fn, ms) { const id = setTimeout(fn, ms); (this.T = this.T || []).push(id); return id; }
+  now() { return Date.now(); }
+
+  seed() {
+    return [
+      { id: 'a1', stack: 'BRUM', title: 'Open the fix PR?', line: 'repo api · 12 lines · waits until 17:30', done: 'PR opened on api.' },
+      { id: 'a2', stack: 'Personal', title: 'Reply to Mario?', line: '“Thursday works, see you at 10.”', done: 'Reply sent to Mario.' }
+    ];
+  }
+  extra() { return { id: 'a3', stack: 'Personal', title: 'Book the padel court?', line: 'Saturday 18:00 · €32', done: 'Court booked for Saturday.' }; }
+  defaults() {
+    const p = this.props.preset || 'flow';
+    const d = { screen: 'obHello', tut: true, asleep: false, booting: false, tilt: 0, ui: 0, flat: false, conn: 'phone', stackIx: 0, approvals: this.seed(), cardId: 'a1', incoming: false, code: '', tries: 5, codeErr: false, unlockedUntil: 0, toast: null, happyUntil: 0, recSecs: 0, talkStack: 'Personal', battery: 72, charging: false, ringRec: false, quiet: false, prefs: { raise: true, vibe: true, timeout: 15, bright: 80, alwaysOn: false }, buzzN: 0, buzzKind: 'none yet', btnDown: false, queue: 0, result: null, erasing: false, petUntil: 0, petX: 233, petY: 200, petN: 0, petAt: 0, ripN: 0, powered: true, pwrDown: false, syncing: false };
+    const home = { screen: 'home', tut: false };
+    const P = {
+      off: { asleep: true }, obPair: { screen: 'obPair' }, obReady: { screen: 'obReady' },
+      home: home, homeCalm: Object.assign({}, home, { approvals: [] }), offline: Object.assign({}, home, { conn: 'none', approvals: [], queue: 1 }),
+      ringRec: Object.assign({}, home, { ringRec: true }), needs: Object.assign({}, home, { screen: 'needs' }),
+      card: Object.assign({}, home, { screen: 'card' }), incoming: Object.assign({}, home, { screen: 'card', cardId: 'a3', incoming: true, approvals: this.seed().concat([this.extra()]) }),
+      code: Object.assign({}, home, { screen: 'code', code: '25' }),
+      approved: Object.assign({}, home, { screen: 'result', happyUntil: 9e15, result: { kind: 'ok', title: 'Approved', sub: 'PR opened on api.' } }),
+      rec: Object.assign({}, home, { screen: 'rec', recSecs: 42 }), saved: Object.assign({}, home, { screen: 'saved', recSecs: 42 }),
+      talk: Object.assign({}, home, { screen: 'talk' }), think: Object.assign({}, home, { screen: 'think' }), answer: Object.assign({}, home, { screen: 'answer', happyUntil: 9e15 }),
+      quick: Object.assign({}, home, { screen: 'quick' }), settings: Object.assign({}, home, { screen: 'settings' }), wifi: Object.assign({}, home, { screen: 'wifi', conn: 'wifi' }),
+      bye: Object.assign({}, home, { screen: 'bye' }), back: Object.assign({}, home, { syncing: true, booting: false }),
+      about: Object.assign({}, home, { screen: 'about' }), erase: Object.assign({}, home, { screen: 'erase' }), charging: Object.assign({}, home, { screen: 'charging', charging: true })
+    };
+    if (p === 'flow') { d.asleep = true; d.booting = true; }
+    return Object.assign(d, P[p] || {});
+  }
+  get S() { return Object.assign({}, this.defaults(), this.state || {}); }
+  upd(o) { this.setState(o); }
+
+  boot() {
+    this.after(() => this.upd({ asleep: false }), 500);
+    this.after(() => this.upd({ booting: false }), 1500);
+  }
+  go(screen, extra) { this.upd(Object.assign({ screen: screen, asleep: false }, extra || {})); this.poke(); }
+  poke() {
+    if (!this.live()) return;
+    clearTimeout(this.idleT);
+    const S = this.S;
+    const secs = S.prefs.timeout;
+    this.idleT = this.after(() => { const s = this.S; if (s.powered && !s.tut && s.screen !== 'bye' && ['rec', 'talk', 'think', 'charging', 'code'].indexOf(s.screen) < 0) this.sleep(); }, secs * 1000);
+  }
+  sleep() { this.upd({ asleep: true, toast: null }); this.after(() => { if (this.S.asleep) this.upd({ screen: 'home', incoming: false }); }, 600); }
+  wake() { this.upd({ asleep: false }); this.poke(); }
+  buzz(kind) { const S = this.S; if (!S.prefs.vibe && kind !== 'long') return; this.upd({ buzzN: S.buzzN + 1, buzzKind: kind }); }
+  toast(text, tap) { this.toastTapFn = tap || null; this.upd({ toast: text }); clearTimeout(this.toastT); this.toastT = this.after(() => this.upd({ toast: null }), 2800); }
+  happy() { this.upd({ happyUntil: this.now() + 2600 }); this.after(() => this.forceUpdate(), 2700); }
+  stacks() { return ['Personal', 'BRUM']; }
+
+  btnPress(down) {
+    if (down) {
+      if (this.downAt) return;
+      this.downAt = this.now(); this.upd({ btnDown: true });
+      this.holdT = this.after(() => { this.holding = true; this.holdStart(); }, 420);
+      return;
+    }
+    if (!this.downAt) return;
+    this.downAt = 0; this.upd({ btnDown: false }); clearTimeout(this.holdT);
+    if (this.holding) { this.holding = false; this.holdEnd(); return; }
+    this.presses = (this.presses || 0) + 1; clearTimeout(this.pressT);
+    if (this.presses >= 2) { this.presses = 0; this.double(); } else this.pressT = this.after(() => { this.presses = 0; this.single(); }, 260);
+  }
+  single() {
+    const S = this.S;
+    if (!S.powered) return;
+    this.buzz('short');
+    if (S.asleep) { if (S.charging) this.go('charging'); else this.wake(); return; }
+    if (S.tut) {
+      if (S.screen === 'obHello') this.go('obDouble');
+      else if (S.screen === 'obTurn') this.toPair();
+      else if (S.screen === 'obPair') { clearTimeout(this.pairT); this.go('obReady'); }
+      else if (S.screen === 'answer') this.go('obTurn');
+      else if (S.screen === 'obReady') this.finishTut();
+      return;
+    }
+    if (S.screen === 'rec') { this.toast('Press twice to stop'); return; }
+    if (['talk', 'think'].indexOf(S.screen) >= 0) return;
+    if (S.screen === 'home') { this.sleep(); return; }
+    this.go('home', { incoming: false });
+  }
+  double() {
+    const S = this.S;
+    if (!S.powered) return;
+    this.buzz('double');
+    if (S.tut) {
+      if (S.screen === 'obDouble') this.startRec();
+      else if (S.screen === 'rec') this.stopRec();
+      return;
+    }
+    if (S.screen === 'rec') this.stopRec(); else this.startRec();
+  }
+  holdStart() {
+    const S = this.S;
+    if (!S.powered) return;
+    this.buzz('long');
+    if (S.tut) { if (S.screen === 'obHold') this.go('talk', { talkStack: 'Personal' }); return; }
+    if (S.screen === 'rec') { this.toast('Recording. Press twice to stop'); return; }
+    this.go('talk', { talkStack: this.stacks()[S.stackIx] });
+  }
+  holdEnd() {
+    const S = this.S;
+    if (S.screen !== 'talk') return;
+    if (!S.tut && S.conn === 'none') { this.upd({ queue: S.queue + 1 }); this.go('result', { result: { kind: 'note', title: 'Saved as a note', sub: "I'll send it to Bro when we're back online." } }); this.after(() => this.go('home'), 2800); return; }
+    this.go('think');
+    this.after(() => { this.happy(); this.go('answer'); this.buzz('short'); }, this.S.tut ? 1300 : 1700);
+  }
+  startRec() {
+    clearInterval(this.recT);
+    this.go('rec', { recSecs: 0 });
+    if (this.live()) this.recT = setInterval(() => this.upd({ recSecs: this.S.recSecs + 1 }), 1000);
+  }
+  stopRec() {
+    clearInterval(this.recT);
+    const tut = this.S.tut;
+    this.go('saved');
+    this.after(() => this.go(tut ? 'obHold' : 'home'), 2600);
+  }
+  toPair() {
+    clearInterval(this.turnT); this.upd({ tilt: 0, ui: 0 });
+    this.go('obPair');
+    this.pairT = this.after(() => this.paired(), 5200);
+  }
+  paired() {
+    if (this.S.screen !== 'obPair') return;
+    clearTimeout(this.pairT);
+    this.buzz('double'); this.happy(); this.go('obPaired');
+    this.after(() => { if (this.S.screen === 'obPaired') { this.toast('Code set in Halo'); this.after(() => this.go('obReady'), 1400); } }, 3600);
+  }
+  turnDemo() {
+    if (this.rm() || !this.live()) return;
+    clearInterval(this.turnT);
+    const t0 = this.now();
+    this.turnT = setInterval(() => {
+      const s = this.S, t = (this.now() - t0) / 1000;
+      if (s.screen !== 'obTurn' || this.userTurned || t > 6.4) { clearInterval(this.turnT); if (!this.userTurned) this.setTilt(0); return; }
+      this.setTilt(Math.round(Math.sin(t * 1.0) * 55));
+    }, 120);
+  }
+  finishTut() { this.happy(); this.go('home', { tut: false }); this.toast('Hold the button to talk'); }
+
+  setTilt(v) { const S = this.S; this.upd(S.flat ? { tilt: v } : { tilt: v, ui: v }); }
+
+  openCard(id) { this.go('card', { cardId: id, incoming: false }); }
+  approve() {
+    const S = this.S;
+    if (S.unlockedUntil > this.now()) { this.doApprove(); return; }
+    if (S.tries <= 0) { this.go('result', { result: { kind: 'lock', title: 'Approvals are locked', sub: 'Unlock me from Halo on your iPhone.' } }); return; }
+    this.go('code', { code: '' });
+  }
+  doApprove() {
+    const S = this.S, a = S.approvals.find(x => x.id === S.cardId) || S.approvals[0];
+    if (!a) { this.go('home'); return; }
+    this.happy(); this.buzz('double');
+    this.go('result', { approvals: S.approvals.filter(x => x.id !== a.id), result: { kind: 'ok', title: 'Approved', sub: a.done } });
+    this.after(() => { if (this.S.screen === 'result') this.go('home'); }, 2800);
+  }
+  reject() {
+    const S = this.S;
+    this.go('result', { approvals: S.approvals.filter(x => x.id !== S.cardId), result: { kind: 'no', title: 'Okay', sub: 'Nothing was sent.' } });
+    this.after(() => { if (this.S.screen === 'result') this.go('home'); }, 2400);
+  }
+  openInApp() { this.go('result', { result: { kind: 'phone', title: 'On your iPhone', sub: "It's waiting in Halo, with the whole text." } }); this.after(() => { if (this.S.screen === 'result') this.go('home'); }, 2600); }
+  digit(d) {
+    const S = this.S;
+    if (S.code.length >= 4) return;
+    const code = S.code + d;
+    this.upd({ code: code, codeErr: false });
+    if (code.length < 4) return;
+    this.after(() => {
+      if (code === '2580') { this.upd({ unlockedUntil: this.now() + 4 * 3600 * 1000, tries: 5 }); this.toast('Unlocked for 4 hours'); this.doApprove(); return; }
+      const tries = this.S.tries - 1;
+      this.buzz('long');
+      this.upd({ code: '', tries: tries, codeErr: true });
+      if (tries <= 0) this.go('result', { result: { kind: 'lock', title: 'Approvals are locked', sub: 'Unlock me from Halo on your iPhone.' } });
+    }, 240);
+  }
+
+  swipe(dx, dy) {
+    const S = this.S;
+    if (S.asleep) return;
+    const a = (S.tilt - S.ui) * Math.PI / 180, ux = Math.cos(a) * dx + Math.sin(a) * dy, uy = -Math.sin(a) * dx + Math.cos(a) * dy;
+    if (Math.max(Math.abs(ux), Math.abs(uy)) < 40) return;
+    this.poke();
+    const horiz = Math.abs(ux) > Math.abs(uy);
+    if (S.tut) return;
+    if (S.screen === 'home') {
+      if (!horiz && uy < 0) this.go('needs');
+      else if (!horiz && uy > 0) this.go('quick');
+      else this.switchStack(ux < 0 ? 1 : -1);
+      return;
+    }
+    if (S.screen === 'quick') { if (!horiz && uy < 0) this.go('home'); return; }
+    if (horiz && ux > 0) {
+      const back = { needs: 'home', card: S.incoming ? 'home' : 'needs', code: 'card', answer: 'home', settings: 'home', wifi: 'settings', about: 'settings', erase: 'settings', result: 'home', saved: 'home' };
+      if (back[S.screen]) this.go(back[S.screen], { incoming: false });
+    }
+  }
+  tapFace(dx, dy, zoom) {
+    const S = this.S;
+    if (S.asleep || ['home', 'obHello', 'obDouble', 'obHold', 'obPaired'].indexOf(S.screen) < 0) return;
+    const a = (S.tilt - S.ui) * Math.PI / 180, x = dx / zoom, y = dy / zoom;
+    const px = 233 + Math.cos(a) * x + Math.sin(a) * y, py = 233 - Math.sin(a) * x + Math.cos(a) * y;
+    if (Math.hypot(px - 233, py - 233) > 232) return;
+    const now = this.now(), n = now - S.petAt < 2200 ? S.petN + 1 : 1;
+    this.upd({ petUntil: now + (n >= 3 ? 2400 : 1800), petX: px, petY: py, petN: n, petAt: now, ripN: S.ripN + 1 });
+    const c = this.C && this.C.faceHome;
+    if (c && !this.rm()) c.waves.push({ born: c.t || 0, amp: n >= 3 ? 1.3 : 1.1, ox: px, oy: py, touch: true });
+    this.buzz('tap');
+    this.poke();
+  }
+  pwrPress(down) {
+    if (down) {
+      if (this.pwrAt) return;
+      this.pwrAt = this.now(); this.upd({ pwrDown: true });
+      this.pwrT = this.after(() => { this.pwrHeld = true; if (this.S.powered) this.powerOff(); else this.powerOn(); }, 1800);
+      return;
+    }
+    if (!this.pwrAt) return;
+    this.pwrAt = 0; this.upd({ pwrDown: false }); clearTimeout(this.pwrT);
+    if (this.pwrHeld) { this.pwrHeld = false; return; }
+    const S = this.S;
+    if (!S.powered || S.screen === 'bye') return;
+    this.buzz('short');
+    if (S.asleep) this.wake(); else this.sleep();
+  }
+  powerOff() {
+    const S = this.S;
+    if (S.screen === 'rec') clearInterval(this.recT);
+    this.buzz('long');
+    this.go('bye', { toast: null, queue: S.screen === 'rec' ? S.queue + 1 : S.queue });
+    this.after(() => { if (this.S.screen === 'bye') this.upd({ asleep: true }); }, 2000);
+    this.after(() => { if (this.S.screen === 'bye') this.upd({ powered: false, unlockedUntil: 0, ringRec: false }); }, 2600);
+  }
+  powerOn() {
+    const S = this.S;
+    this.buzz('long');
+    this.upd({ powered: true, asleep: true, booting: true, screen: S.tut ? 'obHello' : 'home' });
+    this.after(() => this.upd({ asleep: false }), 400);
+    this.after(() => this.upd({ booting: false, syncing: !this.S.tut }), 1400);
+    this.after(() => {
+      const s = this.S;
+      if (s.tut) return;
+      const n = s.approvals.length, sent = s.conn !== 'none' && s.queue;
+      this.upd({ syncing: false, queue: sent ? 0 : s.queue });
+      if (s.conn === 'none') { this.toast('Offline · notes wait here'); return; }
+      this.buzz(n ? 'double' : 'short');
+      this.toast(sent ? 'Back · 1 note sent' : n ? 'Back · ' + (n === 1 ? 'one thing needs you' : n + ' things need you') : "Back with Bart's iPhone");
+      this.poke();
+    }, 3200);
+  }
+  switchStack(step) { const S = this.S, n = this.stacks().length; this.buzz('short'); this.upd({ stackIx: (S.stackIx + step + n) % n }); }
+
+  event(kind) {
+    const S = this.S;
+    if (kind === 'needs') {
+      const has = S.approvals.some(x => x.id === 'a3');
+      const approvals = has ? S.approvals : S.approvals.concat([this.extra()]);
+      this.upd({ approvals: approvals });
+      if (S.tut) return;
+      this.buzz('double');
+      if (S.asleep || ['home', 'needs', 'settings', 'quick', 'wifi', 'about', 'result', 'saved'].indexOf(S.screen) >= 0) { this.go('card', { cardId: 'a3', incoming: true }); return; }
+      this.toast('Personal needs you', () => this.openCard('a3'));
+      return;
+    }
+    if (kind === 'done') { this.buzz('short'); this.happy(); if (S.asleep) this.wake(); this.toast('Done · reply sent to Mario'); return; }
+    if (kind === 'ring') { const on = !S.ringRec; this.upd({ ringRec: on }); if (on && !S.tut) { this.buzz('short'); if (S.asleep) this.go('home'); this.toast('Your ring is recording'); } return; }
+    if (kind === 'low') { this.upd({ battery: 12 }); this.buzz('long'); if (S.asleep) this.wake(); this.toast('12% left · charge me soon'); return; }
+    if (kind === 'charge') {
+      const on = !S.charging;
+      this.upd({ charging: on, battery: on ? Math.max(S.battery, 12) : S.battery });
+      if (S.tut) return;
+      this.buzz('short');
+      if (on) this.go('charging'); else this.go('home');
+      return;
+    }
+    if (kind === 'pair') { if (S.screen === 'obPair') this.paired(); }
+    if (kind === 'lift') { this.upd({ tilt: S.flat ? S.tilt : 0, ui: S.flat ? S.ui : 0 }); if (S.asleep && S.prefs.raise) { this.buzz('short'); if (S.charging) this.go('charging'); else this.wake(); } }
+  }
+  setConn(c) {
+    const S = this.S;
+    this.upd({ conn: c });
+    if (S.tut) return;
+    if (c === 'none') this.toast('Offline · notes wait here');
+    else { const sent = S.queue; this.upd({ queue: 0 }); this.toast(c === 'wifi' ? (sent ? 'Home Wi-Fi · 1 note sent' : 'On Home Wi-Fi') : (sent ? "Bart's iPhone · 1 note sent" : "Back with Bart's iPhone")); }
+  }
+  restart() { (this.T || []).forEach(clearTimeout); this.T = []; clearInterval(this.recT); clearInterval(this.turnT); this.userTurned = false; this.setState(Object.assign({}, this.defaults(), { screen: 'obHello', tut: true }), () => this.boot()); }
+  skip() { (this.T || []).forEach(clearTimeout); this.T = []; clearInterval(this.recT); clearInterval(this.turnT); this.upd({ tut: false, screen: 'home', asleep: false, booting: false, tilt: 0, ui: 0 }); this.poke(); }
+
+  /* ---------- face ---------- */
+  faceState(name) {
+    const S = this.S;
+    if (name === 'faceVoice') return S.screen === 'think' ? 'thinking' : 'listening';
+    if (S.booting || S.screen === 'bye') return 'offline';
+    if (S.syncing) return 'thinking';
+    if (name === 'faceHome' && S.petUntil > this.now()) return S.petN >= 3 ? 'happy' : 'pleased';
+    if (S.happyUntil > this.now() || S.screen === 'obPaired') return 'happy';
+    if (S.conn === 'none' && !S.tut) return 'offline';
+    if (S.tut) return 'calm';
+    return S.approvals.length ? 'attentive' : 'calm';
+  }
+  emo(k) {
+    return {
+      calm: { rx: 12.5, ry: 10, lid: .22, dx: 0, dy: 2, arc: 0, brow: 0, mw: 30, mc: 6, mdx: 0, mo: 0, open: 0, dim: 1, amp: .6, per: 3.4, talk: 0, look: 0 },
+      listening: { rx: 13, ry: 16, lid: 0, dx: 0, dy: -2, arc: 0, brow: .5, mw: 0, mc: 0, mdx: 0, mo: 8, open: 0, dim: 1, amp: 1, per: 1.2, talk: 1, look: 0 },
+      thinking: { rx: 12, ry: 12.5, lid: .34, dx: 9, dy: -9, arc: 0, brow: 0, mw: 18, mc: -2, mdx: -8, mo: 0, open: 0, dim: 1, amp: 0, per: 3, talk: 0, look: 1 },
+      attentive: { rx: 12, ry: 16, lid: 0, dx: 0, dy: 0, arc: 0, brow: 1, mw: 16, mc: 3, mdx: 0, mo: 0, open: 0, dim: 1, amp: .95, per: 2.6, talk: 0, look: 0 },
+      pleased: { rx: 13, ry: 13, lid: .12, dx: 0, dy: 0, arc: .45, brow: .2, mw: 36, mc: 11, mdx: 0, mo: 0, open: 0, dim: 1, amp: 1, per: 1.6, talk: 0, look: 0 },
+      happy: { rx: 14, ry: 12, lid: 0, dx: 0, dy: 2, arc: 1, brow: 0, mw: 46, mc: 15, mdx: 0, mo: 0, open: 1, dim: 1, amp: 1.15, per: 1.7, talk: 0, look: 0 },
+      offline: { rx: 13, ry: 1.6, lid: 0, dx: 0, dy: 4, arc: 0, brow: 0, mw: 22, mc: 0, mdx: 0, mo: 0, open: 0, dim: .38, amp: 0, per: 3, talk: 0, look: 0 }
+    }[k];
+  }
+  clock() { return typeof performance !== 'undefined' ? performance.now() : Date.now(); }
+  canvasRef(name, geo) {
+    this.cr = this.cr || {};
+    if (!this.cr[name]) this.cr[name] = el => el ? this.canvasOn(name, el, geo) : this.canvasOff(name);
+    return this.cr[name];
+  }
+  canvasOn(name, el, geo) {
+    this.C = this.C || {};
+    if (this.C[name] && this.C[name].el === el) return;
+    this.canvasOff(name);
+    const ctx = el.getContext && el.getContext('2d');
+    if (!ctx) return;
+    const w = el.width, h = el.height, c = Object.assign({ el: el, ctx: ctx, img: ctx.createImageData(w, h), w: w, h: h, start: this.clock(), seen: true, phase: 0, waves: [], lastK: null, lastT: null }, geo || {});
+    c.buf = new Uint32Array(c.img.data.buffer);
+    this.C[name] = c;
+    this.loop();
+  }
+  canvasOff(name) { const c = this.C && this.C[name]; if (!c) return; delete this.C[name]; }
+  loop() {
+    if (this.raf || typeof requestAnimationFrame === 'undefined' || !Object.keys(this.C || {}).length) return;
+    const step = now => {
+      this.raf = 0;
+      const names = Object.keys(this.C || {}), still = this.rm();
+      if (!names.length) return;
+      const hidden = typeof document !== 'undefined' && document.hidden;
+      if (!hidden && (still || !this.last || now - this.last >= 33)) {
+        this.last = now;
+        names.forEach(k => { const c = this.C[k]; if (c) this.faceDraw(k, c, now, still); });
+      }
+      if (!still) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+  hash(x, y, z) {
+    const fr = v => v - Math.floor(v);
+    let qx = fr(x * .1031), qy = fr(y * .1031), qz = fr(z * .1031);
+    const d = qx * (qy + 33.33) + qy * (qz + 33.33) + qz * (qx + 33.33);
+    qx += d; qy += d; qz += d;
+    return fr((qx + qy) * qz);
+  }
+  field(px, py, P, g, t, w) {
+    const s = g.s, sep = 34;
+    const soft = d => d <= 0 ? 1 : (w <= .01 ? 0 : Math.exp(-(d / w) * (d / w)));
+    let f = 0;
+    for (let side = -1; side <= 1; side += 2) {
+      const ex = g.cx + (side * sep + P.dx) * s, ey = g.cy + (-14 + P.dy) * s;
+      const rx = Math.max(1, P.rx * s), ryO = Math.max(.8, P.ry * s), ry = Math.max(.8, ryO * g.blink);
+      const nx = (px - ex) / rx, ny = (py - ey) / ry, lidCut = -1 + 2 * P.lid;
+      const q = Math.sqrt(nx * nx + ny * ny), gm = Math.sqrt((nx / rx) * (nx / rx) + (ny / ry) * (ny / ry));
+      let d = q > 1e-6 && gm > 1e-9 ? (q - 1) * q / gm : -Math.min(rx, ry);
+      if (ny < lidCut) d = Math.max(d, (lidCut - ny) * ry);
+      const v = soft(d);
+      let va = 0;
+      if (P.arc > .01) {
+        const th = Math.max(1.3, 1.7 * s), ax = (px - ex) / rx, ay = (py - ey) / ryO;
+        const e = py <= ey ? Math.abs(Math.sqrt(ax * ax + ay * ay) - 1) * Math.min(rx, ryO) - th : Math.min(Math.hypot(px - ex + rx, py - ey), Math.hypot(px - ex - rx, py - ey)) - th;
+        va = soft(e);
+      }
+      f = Math.max(f, v * (1 - P.arc) + va * P.arc);
+      if (P.brow > .02) {
+        const u = (px - ex) / (rx * 1.15), uu = Math.min(1, Math.abs(u));
+        const by = ey - ryO - 7 * s - 3.5 * s * (1 - uu * uu) * P.brow;
+        const e = Math.max(Math.abs(py - by) - Math.max(1, 1.15 * s), (Math.abs(u) - 1) * rx * 1.15);
+        f = Math.max(f, soft(e) * P.brow);
+      }
+    }
+    const mx = g.cx + P.mdx * s, my = g.cy + 22 * s, hw = P.mw * s / 2, th = Math.max(1.2, 1.9 * s);
+    if (hw > 1) {
+      const u = (px - mx) / hw, uc = Math.max(-1, Math.min(1, u));
+      const top = my - P.mc * s * .4, curve = top + P.mc * s * (1 - uc * uc);
+      let e = Math.abs(u) <= 1 ? Math.abs(py - curve) - th : Math.hypot((Math.abs(u) - 1) * hw, py - curve) - th;
+      if (P.open > .5 && Math.abs(u) <= 1 && py >= top && py <= curve) e = -1;
+      f = Math.max(f, soft(e));
+    }
+    if (P.mo > .5) {
+      const rr = P.mo * s * (1 + .12 * Math.sin(t * 8) * P.talk), r = Math.hypot(px - mx, py - my), k = Math.min(1, P.mo / 4);
+      f = Math.max(f, soft(Math.abs(r - rr) - Math.max(1.2, 1.5 * s)) * k);
+    }
+    return f;
+  }
+  waveAt(c, x, y) {
+    const L = c.live;
+    if (!L || !L.length) return 0;
+    let inten = 0;
+    for (let k = 0; k < L.length; k++) {
+      const v = L[k], dx = x - (v.ox === undefined ? c.g.cx : v.ox), dy = y - (v.oy === undefined ? c.g.cy : v.oy), de = Math.hypot(dx / 1.12, dy), ang = Math.atan2(dy, dx), fr = v.radius * (1 + .06 * Math.sin(3 * ang + v.sd * 2.3) + .04 * Math.sin(2 * ang - v.sd)) - de;
+      if (fr < 0 || fr > v.tail) continue;
+      const around = .62 + .22 * Math.sin(2 * ang + v.sd * 1.9 + c.t * .25) + .16 * Math.sin(3 * ang - v.sd * .7 - c.t * .18);
+      inten = Math.max(inten, v.weight * Math.pow(1 - fr / v.tail, 1.6) * Math.min(1, fr / 2.5 + .3) * around);
+    }
+    return inten * Math.max(0, Math.min(1, (c.h - y) / 40, y / 40, x / 40, (c.w - x) / 40));
+  }
+  faceDraw(name, c, now, still) {
+    let key = this.faceState(name), target = this.emo(key);
+    if (key === 'pleased' || (key === 'happy' && name === 'faceHome' && this.S.petUntil > this.now())) {
+      const S = this.S, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+      const lx = cl((S.petX - c.cx) / c.s * .16, -9, 9), ly = cl((S.petY - c.cy) / c.s * .12, -7, 6);
+      target = Object.assign({}, target, { dx: lx, dy: ly, mdx: lx * .5 });
+      key = key + ':' + Math.round(lx) + ',' + Math.round(ly);
+    }
+    if (!c.cur) { c.cur = Object.assign({}, target); c.key = key; }
+    if (c.key !== key) { c.from = Object.assign({}, c.cur); c.key = key; c.t0 = now; }
+    if (c.from) {
+      let q = still ? 1 : Math.min(1, (now - c.t0) / 650);
+      q = 1 - Math.pow(1 - q, 3);
+      Object.keys(target).forEach(p => { c.cur[p] = c.from[p] + (target[p] - c.from[p]) * q; });
+      if (q >= 1) c.from = null;
+    }
+    const P = c.cur, t = (now - c.start) / 1000, dt = c.lastT === null ? 0 : Math.min(.1, t - c.lastT), life = 5.5;
+    c.lastT = t; c.t = t;
+    if (!still) {
+      c.phase += dt / Math.max(.5, P.per);
+      const kk = Math.floor(c.phase - .83);
+      if (c.lastK === null) c.lastK = kk;
+      if (kk > c.lastK) { c.lastK = kk; if (P.amp > .05) c.waves.push({ born: t, amp: P.amp }); }
+    }
+    c.waves = still ? [] : c.waves.filter(w => t - w.born < (w.touch ? 2.6 : life));
+    const ph = ((c.phase % 1) + 1) % 1;
+    let swell = 0;
+    if (!still) { if (ph < .68) { const x = ph / .68; swell = x < .5 ? 2 * x * x : 1 - Math.pow(2 - 2 * x, 2) / 2; } else if (ph < .83) { const dn = (ph - .68) / .15; swell = 1 - 1.5 * dn * dn; } else { const st = (ph - .83) / .17; swell = -.5 * Math.exp(-st * 5) * Math.cos(st * 6.5); } }
+    const k = c.s / 1.75, g = { cx: c.cx, cy: c.cy, s: c.s * (1 + .06 * swell * Math.min(1, P.amp + .3)), blink: 1 };
+    if (!still && key !== 'happy' && key !== 'offline') { const bt = t % 4.3; if (bt < .16) g.blink = 1 - Math.sin(bt / .16 * Math.PI) * .92; }
+    c.g = g;
+    const baseR = 64 * k, reach = Math.hypot(c.w, c.h) * .8;
+    c.live = c.waves.map(w => { const pr = (t - w.born) / (w.touch ? 2.6 : life), b0 = w.touch ? 6 * k : baseR, r1 = w.touch ? 320 * k : reach; return { radius: b0 + (r1 - b0) * (1 - Math.pow(1 - pr, 2.2)), tail: (26 + 60 * pr) * Math.max(.5, k), weight: Math.min(1.3, Math.pow(1 - pr, 1.1) * w.amp * 1.25), sd: w.born, ox: w.ox, oy: w.oy }; });
+    c.ink = 0xF7F5F5;
+    c.buf.fill(0);
+    this.scanDraw(c, P, g, t, k);
+    c.ctx.putImageData(c.img, 0, 0);
+  }
+  scanDraw(c, P, g, t, k) {
+    const L = Math.max(3, Math.round(8 * k)), vspan = (c.vspan || 140) * k, my = g.cy + 22 * g.s, buf = c.buf, W = c.w, H = c.h, ink = c.ink;
+    const put = (x, y, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const A = Math.round(Math.min(1, a) * 255), i = y * W + x; if (A > (buf[i] >>> 24)) buf[i] = ((A << 24) | ink) >>> 0; };
+    const gseed = Math.floor(t * 6) % 991 + 3, ramp = 34 * Math.max(.4, k), R = c.round ? W / 2 - 6 : 0;
+    for (let y0 = ((g.cy % L) + L) % L; y0 < H; y0 += L) {
+      const vy = Math.abs(y0 - g.cy) / vspan, kp = c.keep ? Math.max(0, Math.min(1, Math.max(c.keep[0] - y0, y0 - c.keep[1]) / 22)) : 1;
+      if (vy >= 1 || kp <= 0) continue;
+      let lo = 0, hi = W - 2;
+      if (R) { const dyc = y0 - H / 2, half = Math.sqrt(Math.max(0, R * R - dyc * dyc)); lo = Math.max(0, W / 2 - half); hi = Math.min(W - 2, W / 2 + half); }
+      const row = y0 / L, cut0 = lo + this.hash(row, 2, 7) * ramp * 1.3, cut1 = (W - 2 - hi) + this.hash(row, 5, 3) * ramp * 1.3, rowVar = .7 + .6 * this.hash(row, 9, 1), vf = (1 - Math.pow(vy, 2.5)) * kp;
+      for (let x = 0; x < W; x += 2) {
+        const dl = x - cut0, dr = W - 2 - x - cut1;
+        if (dl < 0 || dr < 0) continue;
+        const edge = Math.min(1, Math.min(dl, dr) / ramp), ex = Math.abs(x + 1 - g.cx) / (W / 2);
+        const prof = (.45 + .55 * Math.pow(Math.cos(Math.min(1, ex) * Math.PI / 2), 1.3)) * vf * edge * (.8 + .4 * this.hash(Math.floor(x / 14), row, 11));
+        let best = 0, off = 0;
+        for (let j = -2; j <= 2; j++) { const o = j * L / 4, v = this.field(x + 1, y0 + o, P, g, t, 2.5 * k); if (v > best) { best = v; off = o; } }
+        const w = this.waveAt(c, x, y0);
+        let yc = y0 + off * best - w * 8 * k;
+        if (P.talk > .01) yc += P.talk * 2.6 * k * Math.sin(x * .21 - t * 9) * Math.exp(-Math.pow((y0 - my) / (26 * k), 2));
+        const face = best > .35, th = .5 + L * .55 * best + w * 1.6;
+        const a = face ? .92 * P.dim : Math.min(.95, (.16 + .62 * prof * rowVar + .7 * w) * P.dim);
+        const n = face || prof > .45 || w > .3 ? 2 : 1, y1 = Math.round(yc - th + .5), y2 = Math.max(y1, Math.round(yc + th - .5));
+        for (let yy = y1; yy <= y2; yy++) for (let i = 0; i < n; i++) put(x + i, yy, a);
+        if (w > .08 && !face) for (let yy = y0 + 2; yy < y0 + L - 1; yy += 2) if (this.hash(x / 2 + 5, yy / 2 + 9, gseed) < w * .42) put(x, yy, .5 * P.dim);
+      }
+    }
+  }
+
+  /* ---------- view model ---------- */
+  renderVals() {
+    const S = this.S, bare = !!this.props.bare, stacks = this.stacks();
+    const scr = S.screen, is = {};
+    ['obHello', 'obDouble', 'obHold', 'obTurn', 'obPair', 'obPaired', 'obReady', 'home', 'needs', 'card', 'code', 'result', 'rec', 'saved', 'talk', 'think', 'answer', 'quick', 'settings', 'wifi', 'about', 'erase', 'charging', 'bye'].forEach(k => { is[k] = scr === k; });
+    is.voice = scr === 'talk' || scr === 'think';
+    if (scr === 'obTurn' && !this.turnStarted) { this.turnStarted = true; this.after(() => this.turnDemo(), 900); }
+    if (scr !== 'obTurn') this.turnStarted = false;
+    const d = new Date(), time = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+    const needs = S.approvals, n = needs.length, words = ['', 'One thing', 'Two things', 'Three things', 'Four things'];
+    const locked = !(S.unlockedUntil > this.now());
+    const card = needs.find(x => x.id === S.cardId) || needs[0] || { stack: 'Personal', title: 'All done', line: '' };
+    const recMin = Math.floor(S.recSecs / 60), recTime = recMin + ':' + String(S.recSecs % 60).padStart(2, '0');
+    const curStack = stacks[S.stackIx];
+    const answers = {
+      Personal: { q: "When's my call with Giulia?", a: "Tomorrow at 10:30, on Meet. I'll nudge you ten minutes before." },
+      BRUM: { q: 'How did sign-ups go yesterday?', a: '312 new sign-ups, 8% more than Monday. Most came from TikTok.' }
+    };
+    const ans = S.tut ? { q: 'Hi Bro', a: "Hey Bart. Nice to meet you. I'm all yours.", hint: 'Press to go on' } : Object.assign({ hint: 'Press to close' }, answers[S.talkStack] || answers.Personal);
+    const R = this.rnd(5), bars = Array.from({ length: 18 }, (_, i) => ({ h: Math.round(8 + R() * 22), dur: (.7 + R() * .6).toFixed(2), d: (-(i % 7) * .13).toFixed(2) }));
+    const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((dg, i) => { const ang = (-90 + i * 36) * Math.PI / 180; return { d: dg, x: Math.round(233 + 180 * Math.cos(ang)), y: Math.round(233 + 180 * Math.sin(ang)), tap: () => this.digit(dg) }; });
+    const tilt = S.tilt, flat = !!S.flat;
+    const quiet = S.quiet;
+    const quick = [
+      { big: curStack, label: 'Talk to', on: 'false', bg: 'rgba(255,255,255,.08)', fg: 'var(--ink)', tap: () => this.switchStack(1) },
+      { big: quiet ? 'On' : 'Off', label: 'Quiet', on: quiet ? 'true' : 'false', bg: quiet ? 'var(--ink)' : 'rgba(255,255,255,.08)', fg: quiet ? '#000' : 'var(--ink)', tap: () => this.upd({ quiet: !this.S.quiet, prefs: Object.assign({}, this.S.prefs, { vibe: this.S.quiet }) }) },
+      { big: S.prefs.bright + '%', label: 'Brightness', on: 'false', bg: 'rgba(255,255,255,.08)', fg: 'var(--ink)', tap: () => this.upd({ prefs: Object.assign({}, this.S.prefs, { bright: this.S.prefs.bright >= 100 ? 40 : this.S.prefs.bright + 30 }) }) },
+      { big: '···', label: 'Settings', on: 'false', bg: 'rgba(255,255,255,.08)', fg: 'var(--ink)', tap: () => this.go('settings') }
+    ];
+    const tog = k => () => this.upd({ prefs: Object.assign({}, this.S.prefs, { [k]: !this.S.prefs[k] }) });
+    const settings = [
+      { label: 'Talk to', value: curStack, color: 'var(--ink)', tap: () => this.switchStack(1) },
+      { label: 'Wi-Fi', value: S.conn === 'wifi' ? 'Home' : 'Not connected', color: 'var(--ink)', tap: () => this.go('wifi') },
+      { label: 'Screen off after', value: S.prefs.timeout + ' s', color: 'var(--ink)', tap: () => this.upd({ prefs: Object.assign({}, this.S.prefs, { timeout: this.S.prefs.timeout === 10 ? 15 : this.S.prefs.timeout === 15 ? 30 : 10 }) }) },
+      { label: 'Vibration', value: S.prefs.vibe ? 'On' : 'Off', color: 'var(--ink)', tap: tog('vibe') },
+      { label: 'Always on', value: S.prefs.alwaysOn ? 'On, very dim' : 'Off', color: 'var(--ink)', tap: tog('alwaysOn') },
+      { label: 'Wake when I pick it up', value: S.prefs.raise ? 'On' : 'Off', color: 'var(--ink)', tap: tog('raise') },
+      { label: 'About', value: 'Version 0.1.0', color: 'var(--ink)', tap: () => this.go('about') },
+      { label: 'Turn off', value: 'Or hold the side button', color: 'var(--ink)', tap: () => this.powerOff() },
+      { label: 'Erase this pin', value: 'Pairing, Wi-Fi, notes', color: 'var(--no)', tap: () => this.go('erase') }
+    ];
+    const nets = [
+      { name: 'Home', state: S.conn === 'wifi' ? 'Connected' : 'Saved', color: S.conn === 'wifi' ? 'var(--good)' : 'var(--ink2)', tap: () => this.setConn('wifi') },
+      { name: 'Studio', state: 'Saved', color: 'var(--ink2)', tap: () => {} },
+      { name: "Bart's iPhone", state: S.conn === 'phone' ? 'Through Bluetooth · now' : 'Through Bluetooth', color: S.conn === 'phone' ? 'var(--good)' : 'var(--ink2)', tap: () => this.setConn('phone') }
+    ];
+    const unlockTxt = locked ? 'Asks for the code' : 'Unlocked for 4 hours';
+    const about = [
+      { k: 'Paired with', v: "Bart's iPhone" }, { k: 'Battery', v: S.battery + '% · about 2 days' }, { k: 'Space', v: '14 hours of notes free' },
+      { k: 'Notes waiting', v: S.queue ? S.queue + ' to send' : 'None' }, { k: 'Approvals', v: unlockTxt }, { k: 'Version', v: '0.1.0 · ESP32-S3' }
+    ];
+    const ev = (label, on, tap) => ({ label: label, on: on ? 'true' : 'false', cls: on ? 'on' : '', tap: tap });
+    const events = [
+      ev('Pick it up', false, () => this.event('lift')), ev('Bro needs you', false, () => this.event('needs')), ev('Bro finished', false, () => this.event('done')),
+      ev('Ring is recording', S.ringRec, () => this.event('ring')), ev('Battery low', false, () => this.event('low')),
+      ev('On the charger', S.charging, () => this.event('charge')), ev('iPhone accepts', false, () => this.event('pair'))
+    ];
+    const conns = [['phone', 'iPhone'], ['wifi', 'Wi-Fi'], ['none', 'Nothing']].map(c => ({ label: c[1], on: S.conn === c[0] ? 'true' : 'false', cls: S.conn === c[0] ? 'on' : '', tap: () => this.setConn(c[0]) }));
+    const showGlow = ['obHello', 'obDouble', 'obHold'].indexOf(scr) >= 0 && !S.asleep;
+    const buzzCls = S.buzzN && S.buzzKind !== 'tap' ? (S.buzzKind === 'long' ? 'buzzL' : (S.buzzN % 2 ? 'buzzA' : 'buzzB')) : '';
+    const res = S.result || { kind: 'ok', title: '', sub: '' };
+    return {
+      rootW: bare ? 580 : 1240, rootH: bare ? 580 : 820, stageW: bare ? 580 : 660, showPanel: !bare,
+      tilt: tilt, uiRot: -S.ui, buzzCls: buzzCls, bootCls: S.btnDown ? 'down' : '', veilCls: S.asleep ? (S.prefs.alwaysOn && S.powered && S.screen === 'home' ? 'on dim' : 'on') : '', showGlow: showGlow,
+      is: is, time: time, battery: S.battery, ringRec: !!S.ringRec, connPhone: S.conn === 'phone', connWifi: S.conn === 'wifi', connNone: S.conn === 'none',
+      homeLine: S.syncing ? 'Catching up…' : S.conn === 'none' ? "I'm offline." : (n ? words[Math.min(n, 4)] + (n === 1 ? ' needs you.' : ' need you.') : 'All quiet.'),
+      homeSub: S.syncing ? (S.conn === 'wifi' ? 'On Home Wi-Fi' : "Finding Bart's iPhone") : S.conn === 'none' ? (S.queue ? S.queue + ' note waits to send' : 'Notes wait here until we are back') : (n ? 'Swipe up to see' : 'Hold the button to talk'),
+      stackP: S.stackIx === 0, stackB: S.stackIx === 1, stackDots: stacks.map((s, i) => ({ cls: i === S.stackIx ? 'on' : '' })),
+      prevStack: () => this.switchStack(-1), nextStack: () => this.switchStack(1), openNeeds: () => { if (n) this.go('needs'); },
+      needs: needs.map(a => Object.assign({}, a, { open: () => this.openCard(a.id) })), needsCount: n, needsEmpty: !n,
+      card: { head: (S.incoming ? 'New · ' : '') + card.stack + ' · Needs you', title: card.title, line: card.line }, locked: locked,
+      approve: () => this.approve(), reject: () => this.reject(), openInApp: () => this.openInApp(),
+      keys: keys, codeDots: [0, 1, 2, 3].map(i => ({ cls: i < S.code.length ? 'on' : '' })), codeCls: S.codeErr ? 'shake' : '',
+      codeMsg: S.codeErr ? (S.tries === 1 ? 'Not right · 1 try left' : 'Not right · ' + S.tries + ' tries left') : '',
+      codeBack: () => this.upd({ code: this.S.code.slice(0, -1) }), codeCancel: () => this.go('card'),
+      result: res, resultFace: res.kind === 'ok', resultIcon: res.kind !== 'ok', resultNo: res.kind === 'no', resultNote: res.kind === 'note', resultPhone: res.kind === 'phone', resultLock: res.kind === 'lock',
+      recHead: 'Recording · ' + (S.tut ? 'Personal' : curStack), recTime: recTime, bars: bars,
+      recHint: S.tut ? 'Say something. Press twice to stop.' : 'Press twice to stop',
+      savedSub: S.tut ? 'It goes to your notes in Halo.' : (S.conn === 'none' ? "I'll send it when we're back." : 'On its way to your notes in Halo.'),
+      talkStack: S.talkStack, answer: ans,
+      quickHead: (S.conn === 'phone' ? "Bart's iPhone" : S.conn === 'wifi' ? 'Home Wi-Fi' : 'Offline') + ' · ' + S.battery + '%', quick: quick,
+      settings: settings, nets: nets, about: about,
+      eraseOff: S.erasing ? 0 : 100, eraseDur: S.erasing ? 1.8 : .3,
+      eraseDown: () => { this.upd({ erasing: true }); this.eraseT = this.after(() => { this.buzz('long'); this.restart(); }, 1800); },
+      eraseUp: () => { clearTimeout(this.eraseT); if (this.S.erasing) this.upd({ erasing: false }); },
+      chargeOff: 100 - S.battery,
+      hasRipple: S.ripN > 0, rippleCls: S.ripN % 2 ? 'rippleA' : 'rippleB', rippleX: Math.round(S.petX), rippleY: Math.round(S.petY),
+      hasToast: !!S.toast, toastText: S.toast || '', toastTap: () => { const f = this.toastTapFn; this.upd({ toast: null }); if (f) f(); },
+      toPair: () => this.toPair(),
+      faceHomeRef: this.canvasRef('faceHome', { cx: 233, cy: 196, s: 2.05, vspan: 210, round: true, keep: [292, 380] }),
+      faceVoiceRef: this.canvasRef('faceVoice', { cx: 233, cy: 200, s: 2.35, vspan: 180, round: true, keep: [360, 402] }),
+      faceSmallRef: this.canvasRef('faceSmall', { cx: 70, cy: 50, s: .78, vspan: 110 }),
+      btnDown: e => { if (e && e.preventDefault) e.preventDefault(); this.btnPress(true); },
+      btnUp: () => this.btnPress(false), btnLeave: () => { if (this.downAt) this.btnPress(false); },
+      btnKeyDown: e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.btnPress(true); } },
+      btnKeyUp: e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.btnPress(false); } },
+      swDown: e => { this.sw0 = { x: e.clientX, y: e.clientY }; },
+      swUp: e => {
+        const s0 = this.sw0; this.sw0 = null;
+        if (!s0) return;
+        const dx = e.clientX - s0.x, dy = e.clientY - s0.y;
+        if (Math.hypot(dx, dy) < 10) {
+          if (e.target && e.target.closest && e.target.closest('button')) return;
+          const r = e.currentTarget.getBoundingClientRect(), th = this.S.tilt * Math.PI / 180, zoom = r.width / (466 * (Math.abs(Math.cos(th)) + Math.abs(Math.sin(th))));
+          this.tapFace(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2), zoom || 1);
+          return;
+        }
+        this.swipe(dx, dy);
+      },
+      pwrCls: S.pwrDown ? 'down' : '',
+      pwrDown: e => { if (e && e.preventDefault) e.preventDefault(); this.pwrPress(true); },
+      pwrUp: () => this.pwrPress(false), pwrLeave: () => { if (this.pwrAt) this.pwrPress(false); },
+      pwrKeyDown: e => { if (e.repeat) return; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.pwrPress(true); } },
+      pwrKeyUp: e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); this.pwrPress(false); } },
+      simPower: () => { if (this.S.powered) this.powerOff(); else this.powerOn(); }, powerLabel: S.powered ? 'Turn off' : 'Turn on',
+      simPress: () => this.single(), simDouble: () => this.double(),
+      simHold: () => { this.holdStart(); this.after(() => this.holdEnd(), 2200); },
+      tiltLabel: (tilt > 0 ? '+' : '') + tilt + '°', flat: flat,
+      onTilt: e => { this.userTurned = true; clearInterval(this.turnT); this.setTilt(Number(e.target.value)); },
+      onFlat: e => { const f = !!e.target.checked; this.upd(f ? { flat: true } : { flat: false, ui: this.S.tilt }); },
+      events: events, conns: conns, restart: () => this.restart(), skip: () => this.skip(), lastBuzz: S.buzzKind
+    };
+  }
+  rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+}
+</script>
+</body>
+</html>

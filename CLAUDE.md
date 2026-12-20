@@ -20,10 +20,13 @@ assemblaggio, firmware, render Blender.
 | `lista.html`, `mappa.html`, `mercato.html` | Cosa comprare, dove, ricerca di mercato |
 | `assemblaggio.html`, `schema.html`, `firmware.html` | Montaggio, schema elettrico, software |
 | `img/` | Render (Cycles), asset CC0 |
+| `.factory/` | Copia del firmware di fabbrica della scheda 1.75 (16 MB), esclusa da Git: si rimette con `esptool write-flash 0` |
+| `ux/prototype/` | Sorgenti del prototipo della UI tonda (Claude Design): `Main.dc.html` interattivo, `Shot-*` una schermata ciascuno. Artifact: https://claude.ai/artifact/TBw6Tp2sdwFJRCz3uocDLy. Si cambiano insieme ai requisiti |
+| `specs/requisiti-firmware.md` | Requisiti del firmware v1 (20/12/2026): una scheda Waveshare ESP32-S3-Touch-AMOLED-1.75, microSD, vibrazione, niente XIAO né fotocamera. Assessment, requisiti PIN-*, domande aperte |
 
 ## Regole
 
 - Le regole comuni (niente trattini lunghi, codice e nomi in inglese, coerenza tra specifiche e codice)
   stanno in `../CLAUDE.md`.
 - Un push su `main` pubblica il sito: si fa solo dopo il sì di Bart.
-- Il firmware vero, quando partirà, va in `firmware/` in questo repo e segue le regole di codice del server.
+- Il firmware sta nel repo `bartofactory/halo-pin-firmware`, cartella `../pin-firmware` (dal 20/12/2026).

@@ -1,0 +1,316 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-20T07:16:50Z"
+ },
+ "title": "Halo Pin: round UI prototype",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1240,
+   "h": 820,
+   "title": "Halo Pin: press Play",
+   "is_interactive": true
+  },
+  "Shot-Off.dc.html": {
+   "x": 0,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "Screen off \u00b7 press once to wake",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-ObHello.dc.html": {
+   "x": 660,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "First boot \u00b7 Hi, I'm Bro",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-ObPair.dc.html": {
+   "x": 1320,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "First boot \u00b7 meet your iPhone",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-ObReady.dc.html": {
+   "x": 1980,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "First boot \u00b7 you're set",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Home.dc.html": {
+   "x": 0,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Home \u00b7 Bro needs you",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-HomeCalm.dc.html": {
+   "x": 660,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Home \u00b7 all quiet",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Needs.dc.html": {
+   "x": 1320,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Needs you",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Card.dc.html": {
+   "x": 1980,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Approval",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Incoming.dc.html": {
+   "x": 2640,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "New approval wakes the pin",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Code.dc.html": {
+   "x": 3300,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Approval code",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Approved.dc.html": {
+   "x": 3960,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Approved",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Rec.dc.html": {
+   "x": 0,
+   "y": 3020,
+   "w": 580,
+   "h": 580,
+   "title": "Recording \u00b7 press twice",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Saved.dc.html": {
+   "x": 660,
+   "y": 3020,
+   "w": 580,
+   "h": 580,
+   "title": "Recording saved",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Talk.dc.html": {
+   "x": 1320,
+   "y": 3020,
+   "w": 580,
+   "h": 580,
+   "title": "Hold \u00b7 listening",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Think.dc.html": {
+   "x": 1980,
+   "y": 3020,
+   "w": 580,
+   "h": 580,
+   "title": "Thinking",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Answer.dc.html": {
+   "x": 2640,
+   "y": 3020,
+   "w": 580,
+   "h": 580,
+   "title": "Bro answers",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Quick.dc.html": {
+   "x": 0,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Quick panel \u00b7 swipe down",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Settings.dc.html": {
+   "x": 660,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Settings",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Wifi.dc.html": {
+   "x": 1320,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Wi-Fi",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-About.dc.html": {
+   "x": 1980,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "About",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Erase.dc.html": {
+   "x": 2640,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Erase this pin",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Charging.dc.html": {
+   "x": 3300,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "On the charger",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Offline.dc.html": {
+   "x": 3960,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Offline",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-RingRec.dc.html": {
+   "x": 4620,
+   "y": 3980,
+   "w": 580,
+   "h": 580,
+   "title": "Ring is recording",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Bye.dc.html": {
+   "x": 2640,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "Turning off \u00b7 hold the side button",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Back.dc.html": {
+   "x": 3300,
+   "y": 1100,
+   "w": 580,
+   "h": 580,
+   "title": "Back on \u00b7 catching up",
+   "is_interactive": true,
+   "radius": 290
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Shot-Off.dc.html",
+  "Shot-ObHello.dc.html",
+  "Shot-ObPair.dc.html",
+  "Shot-ObReady.dc.html",
+  "Shot-Bye.dc.html",
+  "Shot-Back.dc.html",
+  "Shot-Home.dc.html",
+  "Shot-HomeCalm.dc.html",
+  "Shot-Needs.dc.html",
+  "Shot-Card.dc.html",
+  "Shot-Incoming.dc.html",
+  "Shot-Code.dc.html",
+  "Shot-Approved.dc.html",
+  "Shot-Rec.dc.html",
+  "Shot-Saved.dc.html",
+  "Shot-Talk.dc.html",
+  "Shot-Think.dc.html",
+  "Shot-Answer.dc.html",
+  "Shot-Quick.dc.html",
+  "Shot-Settings.dc.html",
+  "Shot-Wifi.dc.html",
+  "Shot-About.dc.html",
+  "Shot-Erase.dc.html",
+  "Shot-Charging.dc.html",
+  "Shot-Offline.dc.html",
+  "Shot-RingRec.dc.html"
+ ],
+ "notes": {
+  "row0": {
+   "x": 0,
+   "y": 850,
+   "text": "On, off and first boot",
+   "kind": "title1",
+   "maxW": 3880
+  },
+  "row1": {
+   "x": 0,
+   "y": 1810,
+   "text": "Every day",
+   "kind": "title1",
+   "maxW": 4540
+  },
+  "row2": {
+   "x": 0,
+   "y": 2770,
+   "text": "Voice",
+   "kind": "title1",
+   "maxW": 3220
+  },
+  "row3": {
+   "x": 0,
+   "y": 3730,
+   "text": "Around it",
+   "kind": "title1",
+   "maxW": 5200
+  }
+ },
+ "designSystems": []
+}
