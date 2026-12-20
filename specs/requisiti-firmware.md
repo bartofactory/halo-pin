@@ -106,7 +106,7 @@ Priorità: **v1** = il primo firmware da provare; **v2** = subito dopo; **dopo**
 | ID | Requisito | Note | Priorità |
 |---|---|---|---|
 | PIN-VO1 | Tenendo premuto il pin ascolta (faccia `listening`); al rilascio manda la richiesta allo stack scelto | Fatta il 20/12, sera: il pin registra dai due microfoni, l'app trascrive sul telefono e manda la domanda in Ask nello stack scelto; la risposta torna sul pin (PN7 dell'app). Non diventa una nota | v1 |
-| PIN-VO2 | La risposta di Bro è solo testo, breve (poche righe), e si legge sul pin scorrendo | Deciso da Bart il 20/12: niente voce in uscita per ora. Il pin chiede a Bro risposte corte. Fatto: schermata Answer con la domanda sopra e la risposta che scorre (fino a 479 caratteri) | v1 |
+| PIN-VO2 | La risposta di Bro è solo testo, breve (poche righe), e si legge sul pin scorrendo | Deciso da Bart il 20/12: niente voce in uscita per ora. Il pin chiede a Bro risposte corte. Fatto: schermata Answer senza faccia, domanda sopra e risposta che scorre con lo swipe (fino a 1199 caratteri), testo a 24 px | v1 |
 | PIN-VO3 | Si sceglie a quale assistente (stack) parlare con un gesto veloce prima di premere, e il pin lo ricorda | Fatto il 20/12: swipe a destra o a sinistra in Home, tile Talk to in Quick, riga in Settings, oppure dall'app (Talks to). Il server non indovina lo stack dal contenuto (specifica 08) | v1 |
 | PIN-VO4 | La conversazione è la stessa chat di Ask per quello stack: quello che dici al pin si ritrova nell'app | Fatto il 20/12: l'app scrive in Ask come se avessi scritto tu
 | PIN-VO5 | Senza collegamento la richiesta non si perde: diventa una nota in coda e lo dice | Fatto il 20/12: lontano dal telefono tenere premuto registra una nota; se Bro non risponde entro 40 s l'app salva la nota e il pin lo dice
@@ -129,6 +129,7 @@ Priorità: **v1** = il primo firmware da provare; **v2** = subito dopo; **dopo**
 | PIN-UI7 | Testi in inglese, come l'app | Regola del 19/12 | v1 |
 | PIN-UI8 | Al primo avvio un tutorial insegna i tre gesti col tasto vero (una pressione, due, tenere premuto), mostra che la UI resta dritta e fa l'abbinamento all'iPhone. L'abbinamento si può rimandare con una pressione; il tutorial non torna più | Senza calibrazione: vedi PIN-OR5. Nel firmware dal 20/12 | v1 |
 | PIN-UI9 | Ogni passaggio di schermata è morbido (dissolvenza con un filo di sfocatura, circa 0,5 s), mai a scatti; la faccia cambia espressione in 0,65 s e la vibrazione accompagna i gesti | Chiesto da Bart il 20/12: deve essere un bell'oggetto, che fa simpatia | v1 |
+| PIN-UI14 | Il testo si legge a un braccio: almeno 20 px (circa 2 mm su questo schermo), corpo 24, titoli 32; nessuna riga va sopra un'altra, la larghezza segue il cerchio e i testi lunghi scorrono | Chiesto da Bart il 20/12 sera dopo la prova sulla scheda. Fatto: `ui/flow` misura ogni testo, card e risposta scorrono, anteprima di tutte le schermate sul Mac con `tools/preview` | v1 |
 
 ### UI sempre dritta
 
