@@ -975,7 +975,7 @@ class Component extends DCLogic {
       { label: 'Always on', value: S.prefs.alwaysOn ? 'On, very dim' : 'Off', color: 'var(--ink)', tap: tog('alwaysOn') },
       { label: 'Wake when I pick it up', value: S.prefs.raise ? 'On' : 'Off', color: 'var(--ink)', tap: tog('raise') },
       { label: 'About', value: 'Version 0.1.0', color: 'var(--ink)', tap: () => this.go('about') },
-      { label: 'Turn off', value: 'Or hold the side button', color: 'var(--ink)', tap: () => this.powerOff() },
+      { label: 'Turn off', value: 'Or hold PWR, press again', color: 'var(--ink)', tap: () => this.powerOff() },
       { label: 'Erase this pin', value: 'Pairing, Wi-Fi, notes', color: 'var(--no)', tap: () => this.go('erase') }
     ];
     const nets = [
