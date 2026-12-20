@@ -108,17 +108,10 @@ body{margin:0}
           <sc-if value="{{is.home}}" hint-placeholder-val="{{ false }}">
             <div class="scr">
               <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
-              <div style="position: absolute; left: 0; right: 0; top: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px">
-                <div class="tab" style="font-size: 17px; font-weight: 600">{{time}}</div>
-                <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink2)">
-                  <sc-if value="{{ringRec}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 5px; color: var(--rec)"><span class="recDot" style="width: 7px; height: 7px"></span>Ring</span></sc-if>
-                  <span style="display: flex; align-items: center; gap: 4px">
-                    <sc-if value="{{connPhone}}" hint-placeholder-val="{{ true }}"><svg width="12" height="14" viewBox="0 0 12 14" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="iPhone"><rect x="2" y="1" width="8" height="12" rx="2"/></svg></sc-if>
-                    <sc-if value="{{connWifi}}" hint-placeholder-val="{{ false }}"><svg width="15" height="12" viewBox="0 0 15 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-label="Wi-Fi"><path d="M1.5 4.5a9 9 0 0 1 12 0M3.8 7a5.5 5.5 0 0 1 7.4 0"/><circle cx="7.5" cy="10" r=".9" fill="currentColor"/></svg></sc-if>
-                    <sc-if value="{{connNone}}" hint-placeholder-val="{{ false }}"><span>Offline</span></sc-if>
-                  </span>
-                  <span class="tab">{{battery}}%</span>
-                </div>
+              <div class="timeBand" aria-hidden="true"></div>
+              <div style="position: absolute; left: 0; right: 0; top: 26px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+                <div class="tab" style="font-size: 22px; font-weight: 600">{{time}}</div>
+                <sc-if value="{{ringRec}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--rec)"><span class="recDot" style="width: 7px; height: 7px"></span>Ring</span></sc-if>
               </div>
               <div style="position: absolute; left: 60px; right: 60px; top: 312px; text-align: center">
                 <button type="button" class="serif tapp" style="font-size: 30px; line-height: 1.08" onClick="{{openNeeds}}">{{homeLine}}</button>
@@ -259,7 +252,7 @@ body{margin:0}
           </sc-if>
 
           <sc-if value="{{is.quick}}" hint-placeholder-val="{{ false }}">
-            <div class="scr center">
+            <div class="scr center shade">
               <div class="caps dim lift">{{quickHead}}</div>
               <div class="lift l1" style="margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
                 <sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
@@ -268,7 +261,8 @@ body{margin:0}
                   </button>
                 </sc-for>
               </div>
-              <div class="lift l2" style="margin-top: 16px; font-size: 13px; color: var(--ink3)">Swipe up to close</div>
+              <div class="lift l2" style="margin-top: 16px; font-size: 15px; color: var(--ink3)" aria-label="Swipe up to close">&#8963;</div>
+              <div class="grabber" aria-hidden="true"></div>
             </div>
           </sc-if>
 
@@ -979,7 +973,7 @@ class Component extends DCLogic {
       recHint: S.tut ? 'Say something. Press twice to stop.' : 'Press twice to stop',
       savedSub: S.tut ? 'It goes to your notes in Halo.' : (S.conn === 'none' ? "I'll send it when we're back." : 'On its way to your notes in Halo.'),
       talkStack: S.talkStack, answer: ans,
-      quickHead: (S.conn === 'phone' ? "Bart's iPhone" : S.conn === 'wifi' ? 'Home Wi-Fi' : 'Offline') + ' · ' + S.battery + '%', quick: quick,
+      quickHead: (S.conn === 'phone' ? 'iPhone' : S.conn === 'wifi' ? 'Wi-Fi' : 'Offline') + ' · ' + (S.charging ? 'Charging ' : 'Battery ') + S.battery + '%', quick: quick,
       settings: settings, nets: nets, about: about,
       eraseOff: S.erasing ? 0 : 100, eraseDur: S.erasing ? 1.8 : .3,
       eraseDown: () => { this.upd({ erasing: true }); this.eraseT = this.after(() => { this.buzz('long'); this.restart(); }, 1800); },
