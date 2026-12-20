@@ -109,6 +109,7 @@ body{margin:0}
             <div class="scr">
               <canvas ref="{{faceHomeRef}}" class="face" width="466" height="466" aria-hidden="true"></canvas>
               <div class="timeBand" aria-hidden="true"></div>
+              <sc-if value="{{homeCharging}}" hint-placeholder-val="{{ false }}"><svg width="466" height="466" viewBox="0 0 466 466" style="position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; transform: rotate(-90deg)" aria-hidden="true"><circle cx="233" cy="233" r="224" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><circle class="arc-fill breathe" cx="233" cy="233" r="224" fill="none" stroke="{{chargeColor}}" stroke-opacity=".8" stroke-width="6" stroke-linecap="round" pathLength="100" stroke-dasharray="100" style="stroke-dashoffset: {{chargeOff}}"/></svg></sc-if>
               <div style="position: absolute; left: 0; right: 0; top: 26px; display: flex; flex-direction: column; align-items: center; gap: 4px">
                 <div class="tab" style="font-size: 22px; font-weight: 600">{{time}}</div>
                 <sc-if value="{{ringRec}}" hint-placeholder-val="{{ false }}"><span style="display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--rec)"><span class="recDot" style="width: 7px; height: 7px"></span>Ring</span></sc-if>
@@ -1020,7 +1021,7 @@ class Component extends DCLogic {
       eraseOff: S.erasing ? 0 : 100, eraseDur: S.erasing ? 1.8 : .3,
       eraseDown: () => { this.upd({ erasing: true }); this.eraseT = this.after(() => { this.buzz('long'); this.restart(); }, 1800); },
       eraseUp: () => { clearTimeout(this.eraseT); if (this.S.erasing) this.upd({ erasing: false }); },
-      chargeOff: 100 - S.battery, chargeColor: S.battery < 10 ? '#FF5A4F' : S.battery < 50 ? '#FFC83D' : '#34C77B',
+      homeCharging: S.charging, chargeOff: 100 - S.battery, chargeColor: S.battery < 10 ? '#FF5A4F' : S.battery < 50 ? '#FFC83D' : '#34C77B',
       hasRipple: S.ripN > 0, rippleCls: S.ripN % 2 ? 'rippleA' : 'rippleB', rippleX: Math.round(S.petX), rippleY: Math.round(S.petY),
       hasToast: !!S.toast, toastText: S.toast || '', toastTap: () => { const f = this.toastTapFn; this.upd({ toast: null }); if (f) f(); },
       toPair: () => this.toPair(),

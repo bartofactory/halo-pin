@@ -197,7 +197,7 @@ Priorità: **v1** = il primo firmware da provare; **v2** = subito dopo; **dopo**
 |---|---|---|---|
 | PIN-EN1 | Schermo spento e processore in sonno leggero quando non fai niente, con il Bluetooth che resta collegato | | v1 |
 | PIN-EN2 | Batteria in percentuale, stato di carica, avviso sotto il 15%. Finché il misuratore dell'AXP2101 non conosce la batteria (si allinea dopo un ciclo completo) e si discosta di oltre 25 punti dalla tensione, vale la stima dalla tensione (curva LiPo, 100 mV in meno mentre carica) | Il 20/12 con la batteria appena collegata il chip diceva 1% a 4,1 V. Fatto: `app/battery_level` | v1 |
-| PIN-EN8 | Mentre carica, una corona attorno al bordo mostra la percentuale e cambia colore: rossa sotto il 10%, gialla dal 10 al 50%, verde dal 50%; respira piano finché la carica va avanti | Chiesto da Bart il 20/12. Fatto: `ui/painter_charging`, prototipo aggiornato | v1 |
+| PIN-EN8 | Mentre carica, una corona attorno al bordo mostra la percentuale e cambia colore: rossa sotto il 10%, gialla dal 10 al 50%, verde dal 50%; respira piano finché la carica va avanti. La stessa corona, più sottile, resta attorno alla Home (e più tenue a schermo in attesa) per tutta la carica | Chiesto da Bart il 20/12: la schermata di carica compare solo quando si attacca il cavo, e si chiude con un tocco. Fatto: `ui/charge_crown`, prototipo aggiornato | v1 |
 | PIN-EN3 | Sotto il 5% salva tutto e si spegne da solo | | v2 |
 | PIN-EN4 | Il Wi-Fi si accende solo quando serve (invio, card) e non resta su | | v2 |
 | PIN-EN5 | Obiettivo: un giorno di uso normale con la batteria scelta | Da misurare col primo pin | dopo |
