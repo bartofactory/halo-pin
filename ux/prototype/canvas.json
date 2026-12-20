@@ -68,7 +68,7 @@
    "y": 2060,
    "w": 580,
    "h": 580,
-   "title": "Home \u00b7 all quiet",
+   "title": "Home \u00b7 nothing waits, only the face",
    "is_interactive": true,
    "radius": 290
   },
@@ -77,7 +77,7 @@
    "y": 2060,
    "w": 580,
    "h": 580,
-   "title": "Needs you",
+   "title": "Below the face \u00b7 Needs you",
    "is_interactive": true,
    "radius": 290
   },
@@ -249,6 +249,15 @@
    "w": 580,
    "h": 580,
    "title": "Back on \u00b7 catching up",
+   "is_interactive": true,
+   "radius": 290
+  },
+  "Shot-Below.dc.html": {
+   "x": 1980,
+   "y": 2060,
+   "w": 580,
+   "h": 580,
+   "title": "Below the face \u00b7 all quiet",
    "is_interactive": true,
    "radius": 290
   }
