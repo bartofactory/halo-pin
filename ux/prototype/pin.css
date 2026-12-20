@@ -99,3 +99,10 @@ input[type=range].turn{width:100%;accent-color:#0A0A0B}
 }
 
 .veil.on.dim{opacity:.86}
+.homeWords{position:absolute;inset:0;pointer-events:none;transition:opacity .28s ease-out,transform .28s ease-out}
+.homeWords>*{pointer-events:auto}
+.homeWords.hid{opacity:0;transform:translateY(10px);transition-duration:.42s}
+.homeWords.hid *{pointer-events:none}
+.quietGlow{position:absolute;left:0;right:0;bottom:0;height:46%;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.92) 62%);opacity:0;transition:opacity .42s;pointer-events:none}
+.quietGlow.on{opacity:1;transition-duration:.28s}
+@media (prefers-reduced-motion:reduce){.homeWords,.quietGlow{transition:none}}
