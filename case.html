@@ -2,300 +2,432 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seme panciuto del Pin</title>
-<meta name="claude:search" content="Spiegazione interattiva del case stampabile in 3D per il Pin, variante Seme panciuto. Si ruota il modello, lo si esplode, lo si seziona e si apre il dorso; accanto ci sono pezzi, incastri, montaggio, stampa e verifiche. Pagina a due colonne: visore 3D a sinistra, testo che scorre a destra.">
+<meta name="claude:search" content="Spiegazione interattiva del case stampabile in 3D per il Pin, variante Seme panciuto. Si ruota il modello, lo si esplode, lo si seziona e si apre il dorso; accanto ci sono pezzi, incastri, montaggio, stampa e verifiche. Pagina bianca con titoli grandi in serif, etichette in monospazio, accento arancione e visore 3D che resta a fianco del testo.">
+<meta name="description" content="Il case stampabile in 3D del Pin, variante Seme panciuto: modello 3D da ruotare, esplodere, sezionare e aprire, con pezzi, incastri senza viti, montaggio e stampa.">
+<meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
 :root {
-  /* layout: one screen, 3D stage on the left, story that scrolls on the right; stacked on phones */
-  --paper: #f4f5f3;
-  --ink: #15191b;
-  --muted: #566064;
-  --line: #d6dbd9;
-  --stage: #cfd6d7;
-  --chip: #e6eae8;
-  --accent: #0d6682;
-  --on-accent: #ffffff;
-  --ok: #1c7448;
-  --todo: #8f5400;
-  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  /* same grammar as stoneai.bartofactory.com: white, ink, orange; hero on top, then the 3D stays beside numbered sections */
+  --bg: #ffffff;
+  --ink: #1b1b1a;
+  --accent: #f5913a;
+  --accent-ink: #b4570a;
+  --muted: #747472;
+  --faint: #dcdcdb;
+  --wash: #f7f5f0;
+  --ok: #1f7a3d;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --pad: 48px;
+  --max: 1240px;
   color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper: #111517; --ink: #e8eded; --muted: #9ba6a9; --line: #2a3235; --stage: #1c2327; --chip: #20282b;
-    --accent: #63c3df; --on-accent: #05222b; --ok: #63d39b; --todo: #f0b65a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --paper: #111517; --ink: #e8eded; --muted: #9ba6a9; --line: #2a3235; --stage: #1c2327; --chip: #20282b;
-  --accent: #63c3df; --on-accent: #05222b; --ok: #63d39b; --todo: #f0b65a;
-  color-scheme: dark;
-}
 * { box-sizing: border-box; }
-html, body { height: 100%; }
-body {
-  margin: 0; background: var(--paper); color: var(--ink);
-  font: 400 16px/1.55 var(--body);
-  display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(360px, 0.88fr);
-}
-.stage { display: flex; flex-direction: column; min-height: 0; background: var(--stage); }
-.view { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline-offset: -3px; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 17px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+::selection { background: var(--ink); color: var(--bg); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--accent-ink); }
+em { font-style: italic; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mono, .tag, .sec, .specs dt, table.data th, .topbar, .rows b, .slider, .pick span { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.mono { color: var(--muted); margin: 0; }
+
+.topbar { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px var(--pad); background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--faint); color: var(--muted); }
+.topbar a { text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; }
+.topbar nav { display: flex; gap: 26px; }
+.topbar nav a { font-family: var(--font-sans); font-size: 14px; letter-spacing: -.005em; text-transform: none; color: var(--ink); }
+.topbar .ext { color: var(--ink); white-space: nowrap; }
+
+main { max-width: calc(var(--max) + 2 * var(--pad)); margin: 0 auto; padding: 0 var(--pad); }
+.hero { padding: 72px 0 56px; }
+.tag { display: flex; align-items: center; gap: 12px; margin: 0 0 44px; color: var(--ink); }
+.tag i { width: 24px; height: 1px; background: var(--ink); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 8.6vw, 132px); line-height: .95; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
+h1 em, h2 em, .big em { color: var(--accent); }
+.hero-row { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: end; margin: 56px 0 0; }
+.lead { font-size: 21px; line-height: 1.45; margin: 0; max-width: 34em; text-wrap: pretty; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border-radius: 999px; background: var(--ink); color: var(--bg); text-decoration: none; font-weight: 500; font-size: 15px; border: 1px solid var(--ink); transition: background .2s, color .2s, border-color .2s; }
+.btn:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.state { margin: 40px 0 0; padding: 16px 20px; background: var(--wash); border-radius: 4px; font-size: 15px; max-width: 46em; }
+.state b { font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); margin-right: 10px; }
+.specs { display: grid; grid-template-columns: repeat(5, 1fr); margin: 40px 0 0; border-top: 1px solid var(--ink); border-bottom: 1px solid var(--faint); }
+.specs div { padding: 18px 18px 20px 0; }
+.specs div + div { border-left: 1px solid var(--faint); padding-left: 18px; }
+.specs dt { color: var(--muted); margin-bottom: 8px; }
+.specs dd { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.05; letter-spacing: -.02em; }
+.specs dd small { display: block; margin-top: 6px; font-family: var(--font-sans); font-size: 13px; letter-spacing: 0; color: var(--muted); line-height: 1.35; }
+
+.explore { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 56px; border-top: 1px solid var(--faint); }
+.viewer { position: sticky; top: 80px; align-self: start; margin-top: 40px; display: flex; flex-direction: column; height: min(calc(100vh - 104px), 780px); border: 1px solid var(--ink); border-radius: 4px; overflow: hidden; background: var(--bg); z-index: 40; }
+.stage { position: relative; flex: 1; min-height: 220px; overflow: hidden; background:
+  linear-gradient(var(--faint) 1px, transparent 1px) 0 0 / 100% 40px,
+  linear-gradient(90deg, var(--faint) 1px, transparent 1px) 0 0 / 40px 100%, var(--wash); }
+#canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; }
 #canvas:active { cursor: grabbing; }
 #tags { position: absolute; inset: 0; pointer-events: none; }
-.tag { position: absolute; left: 0; top: 0; width: 0; height: 0; white-space: nowrap; }
-.tag[hidden] { display: none; }
-.tag i { position: absolute; left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--paper); }
-.tag span { position: absolute; left: 11px; top: -12px; font: 500 12.5px/1 var(--body); padding: 6px 8px; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
-.tag.flip span { left: auto; right: 11px; }
-.notice { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0; font-size: 14px; color: var(--muted); }
-.zoom { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; }
-.zoom button { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: 500 20px/1 var(--body); cursor: pointer; }
-.hint { position: absolute; left: 14px; top: 14px; margin: 0; font-size: 12.5px; color: var(--muted); max-width: 60%; }
-.panel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; padding: 12px 16px 14px; background: var(--paper); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
-.cuts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; border: 0; padding: 0; margin: 0; align-items: center; }
-.cuts legend { float: left; padding: 0; margin-right: 6px; font-size: 13px; color: var(--muted); }
-.cuts label, .pick button { font: 500 13.5px/1 var(--body); padding: 8px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); cursor: pointer; }
-.cuts input { position: absolute; opacity: 0; pointer-events: none; }
-.cuts label:has(input:checked), .pick button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.cuts label:has(input:focus-visible), button:focus-visible, #canvas:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.slide { display: grid; gap: 2px; font-size: 13px; color: var(--muted); min-width: 0; }
-.slide input { width: 100%; accent-color: var(--accent); margin: 0; height: 24px; }
-.check { display: flex; align-items: center; gap: 7px; font-size: 13.5px; }
-.check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
-.story { overflow-y: auto; min-height: 0; padding: 28px clamp(18px, 3.2vw, 44px) 56px; }
-.story > * { max-width: 62ch; }
-.eyebrow { margin: 0 0 6px; font: 500 12.5px/1.3 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
-.eyebrow a { color: inherit; }
-h1 { margin: 0; font: 700 clamp(34px, 4.4vw, 52px)/1.02 var(--display); letter-spacing: -.02em; text-wrap: balance; }
-.lede { margin: 14px 0 0; font-size: 18px; line-height: 1.5; }
-.status { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--todo); background: var(--chip); font-size: 14.5px; border-radius: 0 8px 8px 0; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 12px 16px; margin: 22px 0 0; padding: 16px 0; border-block: 1px solid var(--line); }
-.facts div { display: grid; gap: 2px; align-content: start; }
-.facts div:first-child { grid-column: span 2; }
-.facts dt { font-size: 12.5px; color: var(--muted); order: 2; }
-.facts dd { margin: 0; font: 500 17px/1.2 var(--mono); font-variant-numeric: tabular-nums; }
-section { padding-top: 34px; }
-h2 { margin: 0 0 8px; font: 700 26px/1.1 var(--display); letter-spacing: -.01em; text-wrap: balance; }
-h3 { margin: 18px 0 6px; font: 600 15px/1.3 var(--body); }
-p { margin: 0 0 10px; }
-ul, ol { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 6px; }
-b { font-weight: 600; }
-.num { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 12px 0 14px; }
-.pick span { font-size: 13px; color: var(--muted); margin-right: 2px; }
-.parts { list-style: none; padding: 0; gap: 0; border-top: 1px solid var(--line); }
-.parts li { display: grid; grid-template-columns: 18px 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.parts i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); align-self: center; }
-.parts small { grid-column: 2 / -1; font-size: 14px; color: var(--muted); }
-.mark { list-style: none; padding: 0; }
-.mark li { padding-left: 22px; position: relative; }
-.mark li::before { content: ""; position: absolute; left: 2px; top: .5em; width: 10px; height: 10px; border-radius: 50%; }
-.mark.ok li::before { background: var(--ok); }
-.mark.todo li::before { border: 2px solid var(--todo); }
-.kicker { display: inline-block; margin: 14px 0 8px; font: 500 12.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 6px 8px; border-radius: 6px; background: var(--chip); }
-.kicker.ok { color: var(--ok); }
-.kicker.todo { color: var(--todo); }
-.note { font-size: 14px; color: var(--muted); }
-.get { display: inline-block; margin: 6px 0 12px; padding: 12px 16px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; }
-a { color: var(--accent); }
-@media (max-width: 820px) {
-  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(300px, 52%) minmax(0, 1fr); }
-  .panel { gap: 6px 14px; padding: 8px 12px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-  .cuts { flex-wrap: nowrap; }
-  .cuts label { padding: 7px 10px; font-size: 13px; white-space: nowrap; }
-  .slide input { height: 20px; }
-  .hint { display: none; }
-  .story { padding: 20px 18px 48px; }
-  .lede { font-size: 17px; }
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; white-space: nowrap; }
+.pin[hidden] { display: none; }
+.pin i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 1px solid var(--ink); }
+.pin span { position: absolute; left: 12px; top: -12px; padding: 6px 8px; background: var(--bg); border: 1px solid var(--ink); border-radius: 3px; font: 500 11px/1 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; }
+.pin.flip span { left: auto; right: 12px; }
+.v-msg { position: absolute; inset: auto 0 50% 0; text-align: center; font-family: var(--font-mono); font-size: 12px; color: var(--muted); margin: 0; padding: 0 16px; pointer-events: none; }
+.v-msg[hidden] { display: none; }
+.v-dim { position: absolute; left: 14px; bottom: 12px; margin: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--muted); pointer-events: none; }
+.v-zoom { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 6px; }
+.v-zoom button { width: 36px; height: 36px; border: 1px solid var(--ink); background: var(--bg); color: var(--ink); border-radius: 50%; font: 500 17px/1 var(--font-mono); cursor: pointer; }
+.v-zoom button:hover { background: var(--ink); color: var(--bg); }
+.panel { border-top: 1px solid var(--ink); padding: 14px 16px 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px 22px; background: var(--bg); }
+.modes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: 0; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; min-width: 0; }
+.modes legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modes label { padding: 9px 4px; text-align: center; font: 500 12px/1 var(--font-sans); cursor: pointer; }
+.modes label + label { border-left: 1px solid var(--ink); }
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+.slider { display: block; color: var(--muted); min-width: 0; }
+.slider input { display: block; width: 100%; margin: 8px 0 0; accent-color: var(--accent); }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.check input { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+
+.story { min-width: 0; }
+section { padding: 72px 0 36px; }
+section + section { border-top: 1px solid var(--faint); }
+.sec { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; }
+.sec .n { color: var(--accent-ink); font-weight: 700; }
+.sec .l::before { content: ""; display: inline-block; width: 24px; height: 1px; background: var(--ink); vertical-align: middle; margin-right: 14px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(36px, 3.9vw, 56px); line-height: .98; letter-spacing: -.03em; margin: 0 0 24px; text-wrap: balance; }
+.prose p { margin: 0 0 1em; max-width: 36em; text-wrap: pretty; }
+.note { color: var(--muted); margin: 18px 0 0; max-width: 34em; font-size: 15px; }
+.h3 { font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.05; letter-spacing: -.02em; margin: 40px 0 12px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 26px; }
+.pick span { color: var(--muted); margin-right: 4px; }
+.pick button { padding: 9px 14px; border: 1px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background .2s, color .2s; }
+.pick button:hover { background: var(--accent); border-color: var(--accent); }
+.pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.rows li { display: grid; grid-template-columns: 104px 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--faint); font-size: 15px; }
+.rows b { color: var(--accent-ink); font-weight: 700; padding-top: 4px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+table.data th, table.data td { text-align: left; vertical-align: top; padding: 13px 16px 13px 0; border-bottom: 1px solid var(--faint); }
+table.data thead th { border-bottom: 1px solid var(--ink); color: var(--muted); font-weight: 500; }
+table.data td:first-child { white-space: nowrap; font-weight: 500; }
+table.data td:last-child { font-family: var(--font-mono); font-size: 13px; white-space: nowrap; padding-right: 0; }
+table.data td:nth-child(2) { color: var(--muted); }
+table.data i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); margin-right: 10px; vertical-align: -1px; }
+.tablewrap { overflow-x: auto; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: step; border-top: 1px solid var(--ink); }
+.steps li { counter-increment: step; display: grid; grid-template-columns: 40px 1fr; gap: 8px; padding: 13px 0; border-bottom: 1px solid var(--faint); font-size: 15px; }
+.steps li::before { content: counter(step, decimal-leading-zero); font-family: var(--font-mono); font-size: 11px; letter-spacing: .08em; font-weight: 700; color: var(--accent-ink); padding-top: 4px; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+.list li { position: relative; padding: 12px 0 12px 28px; border-bottom: 1px solid var(--faint); font-size: 15px; }
+.list li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 12px; height: 6px; border-left: 2px solid var(--ok); border-bottom: 2px solid var(--ok); transform: rotate(-45deg) translateY(-3px); }
+.list.open li::before { width: 9px; height: 9px; border: 2px solid var(--accent-ink); border-radius: 50%; transform: none; top: 18px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 22px; border: 1px solid var(--ink); border-radius: 4px; text-decoration: none; transition: background .2s, color .2s; max-width: 26em; }
+.card b { font-family: var(--font-mono); font-size: 14px; font-weight: 600; word-break: break-all; margin-top: 18px; }
+.card .meta { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.card .hint { font-size: 14px; color: var(--muted); margin-top: 6px; }
+.card:hover { background: var(--ink); color: var(--bg); }
+.card:hover .mono, .card:hover .meta, .card:hover .hint { color: rgba(255, 255, 255, .7); }
+
+footer { max-width: calc(var(--max) + 2 * var(--pad)); margin: 72px auto 0; padding: 56px var(--pad) 72px; border-top: 1px solid var(--ink); display: grid; grid-template-columns: 1.4fr 1fr; gap: 64px; }
+footer .big { font-family: var(--font-display); font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 22px; }
+footer .big a { text-decoration: none; }
+footer .mono { text-transform: none; letter-spacing: 0; font-size: 12px; line-height: 1.7; max-width: 46em; }
+footer ul { list-style: none; margin: 0; padding: 0; }
+footer li { border-bottom: 1px solid var(--faint); }
+footer li a { display: block; padding: 13px 0; text-decoration: none; font-size: 15px; }
+
+@media (max-width: 980px) {
+  :root { --pad: 24px; }
+  html { scroll-padding-top: 16px; }
+  .topbar { position: static; }
+  .topbar nav { display: none; }
+  .hero-row, footer { grid-template-columns: 1fr; gap: 28px; }
+  .specs { grid-template-columns: 1fr 1fr; }
+  .specs div:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .specs div:nth-child(n+3) { border-top: 1px solid var(--faint); }
+  .explore { grid-template-columns: minmax(0, 1fr); gap: 0; border-top: 0; }
+  .viewer { top: 0; height: auto; margin: 0 calc(-1 * var(--pad)); border-width: 1px 0; border-radius: 0; }
+  .stage { flex: none; height: 38vh; min-height: 230px; }
+  .panel { padding: 10px var(--pad) 12px; gap: 8px 18px; }
+  .check { display: none; }
+  .slider input { margin-top: 4px; }
+  section { padding: 56px 0 30px; }
 }
+@media (max-width: 620px) {
+  :root { --pad: 18px; }
+  body { font-size: 16px; }
+  .hero { padding: 40px 0 40px; }
+  .tag { margin-bottom: 28px; }
+  .hero-row { margin-top: 32px; }
+  .lead { font-size: 18px; }
+  .specs dd { font-size: 25px; }
+  .rows li { grid-template-columns: 1fr; gap: 2px; }
+  .v-dim { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<div class="stage">
-  <div class="view" id="view">
-    <canvas id="canvas" tabindex="0" aria-label="Modello 3D del case. Trascina per ruotare, usa le frecce della tastiera per girarlo."></canvas>
-    <div id="tags" aria-hidden="true"></div>
-    <p class="hint">Trascina per ruotare. Rotella, pizzico o i tasti + e − per lo zoom.</p>
-    <p class="notice" id="notice">Carico il modello 3D.</p>
-    <div class="zoom">
-      <button type="button" id="zoom-in" aria-label="Avvicina">+</button>
-      <button type="button" id="zoom-out" aria-label="Allontana">−</button>
+
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="Halo Pin, torna in cima">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 1.500c5.500 0 9.500 4 9.500 9.800 0 6.200-3.600 11.200-9.300 11.200-5.900 0-9.700-4.600-9.700-10.700C2.500 5.700 6.500 1.500 12 1.500z" fill="#1b1b1a"/><circle cx="12" cy="11.300" r="6" fill="#f5913a"/></svg>
+    <span>Halo Pin</span>
+  </a>
+  <nav aria-label="Sezioni">
+    <a href="#fuori">Fuori</a>
+    <a href="#dentro">Dentro</a>
+    <a href="#pezzi">Pezzi</a>
+    <a href="#incastri">Incastri</a>
+    <a href="#montaggio">Montaggio</a>
+    <a href="#stato">Stato</a>
+  </nav>
+  <a class="ext" href="https://bartofactory.com" rel="noopener">bartofactory <span aria-hidden="true">↗</span></a>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <p class="tag"><i></i>Case · ESP32-S3 · stampato in 3D</p>
+  <h1>Seme panciuto,<br><em>il case del Pin.</em></h1>
+  <div class="hero-row">
+    <p class="lead">Un ciottolo da mano e da tasca che sta in piedi accanto al monitor. Dentro ci sono la scheda Waveshare con lo schermo tondo, una batteria da 600 mAh e uno speaker da 2 W. Si chiude a incastro, senza viti.</p>
+    <div class="cta">
+      <a class="btn" href="#esplora">Guardalo in 3D <span aria-hidden="true">→</span></a>
+      <a data-site class="btn ghost" href="#file">Scarica gli STL</a>
     </div>
   </div>
-  <div class="panel">
-    <fieldset class="cuts">
-      <legend>Taglio</legend>
-      <label><input type="radio" name="cut" id="cut-full" value="full" checked>Intero</label>
-      <label><input type="radio" name="cut" id="cut-half" value="half">Al centro</label>
-      <label><input type="radio" name="cut" id="cut-latch" value="latch">Sullo scatto</label>
-    </fieldset>
-    <label class="slide" for="explode">Esploso<input type="range" id="explode" min="0" max="100" value="0"></label>
-    <label class="slide" for="open">Apertura del dorso<input type="range" id="open" min="0" max="100" value="0"></label>
-    <label class="check" for="show-labels"><input type="checkbox" id="show-labels" checked>Etichette</label>
-    <label class="check" for="show-inside"><input type="checkbox" id="show-inside" checked>Elettronica</label>
+  <p class="state"><b>Stato</b>Modello verificato al computer con 46 controlli e riletto da un revisore. Niente è ancora stato stampato.</p>
+  <dl class="specs">
+    <div><dt>Ingombro</dt><dd>66,8 × 65,0 × 25,0 <small>mm</small></dd></div>
+    <div><dt>Peso</dt><dd>circa 67 g <small>completo, pesi stimati</small></dd></div>
+    <div><dt>Stampa</dt><dd>5 pezzi <small>più un anello di prova</small></dd></div>
+    <div><dt>Chiusura</dt><dd>0 viti <small>gancio in alto, scatto alla base</small></dd></div>
+    <div><dt>In piedi</dt><dd>8° <small>schermo inclinato all'indietro</small></dd></div>
+  </dl>
+</div>
+
+<div class="explore" id="esplora">
+  <div class="viewer">
+    <div class="stage" id="view">
+      <canvas id="canvas" tabindex="0" aria-label="Modello 3D del case. Trascina per ruotare, usa le frecce della tastiera per girarlo."></canvas>
+      <div id="tags" aria-hidden="true"></div>
+      <p class="v-msg" id="notice">Carico il modello 3D.</p>
+      <p class="v-dim">66,8 × 65,0 × 25,0 mm · trascina per ruotare</p>
+      <div class="v-zoom">
+        <button type="button" id="zoom-in" aria-label="Avvicina">+</button>
+        <button type="button" id="zoom-out" aria-label="Allontana">−</button>
+      </div>
+    </div>
+    <div class="panel">
+      <fieldset class="modes">
+        <legend>Taglio</legend>
+        <label><input type="radio" name="cut" id="cut-full" value="full" checked>Intero</label>
+        <label><input type="radio" name="cut" id="cut-half" value="half">Sezione</label>
+        <label><input type="radio" name="cut" id="cut-latch" value="latch">Sullo scatto</label>
+      </fieldset>
+      <label class="slider" for="explode">Esploso<input type="range" id="explode" min="0" max="100" value="0"></label>
+      <label class="slider" for="open">Apertura del dorso<input type="range" id="open" min="0" max="100" value="0"></label>
+      <label class="check" for="show-labels"><input type="checkbox" id="show-labels" checked>Etichette</label>
+      <label class="check" for="show-inside"><input type="checkbox" id="show-inside" checked>Elettronica</label>
+    </div>
+  </div>
+
+  <div class="story">
+    <section id="fuori" data-auto="front">
+      <header class="sec"><span class="n">01</span><span class="l">Fuori</span></header>
+      <h2>Sta in piedi, <em>sta in mano.</em></h2>
+      <div class="prose">
+        <p>Ha la forma di un seme con la pancia in basso, per stare nella conca della mano. La base è piana: appoggiato sul tavolo, lo schermo guarda in su di <span class="num">8°</span>. Con i pesi stimati si ribalta solo oltre <span class="num">25°</span> in avanti, <span class="num">19°</span> all'indietro e <span class="num">30°</span> di lato.</p>
+      </div>
+      <div class="pick"><span>Guarda</span>
+        <button type="button" data-scene="front">Davanti</button>
+        <button type="button" data-scene="usb">Fianco con la USB-C</button>
+        <button type="button" data-scene="back">Dietro</button>
+        <button type="button" data-scene="under">Da sotto</button>
+      </div>
+      <ul class="rows">
+        <li><b>Schermo</b><span>Il vetro tondo da <span class="num">48,96 mm</span> è a filo del frontale, senza cornice.</span></li>
+        <li><b>Tasti</b><span>PWR e BOOT sono quelli della scheda, a destra. Due cappucci stampati li premono e sporgono <span class="num">0,6 mm</span>.</span></li>
+        <li><b>USB-C</b><span>Sul fianco sinistro, con un'apertura da <span class="num">14 × 7,6 mm</span> per la spina. Si carica restando in piedi.</span></li>
+        <li><b>Microfoni</b><span>Due coppie di fori da <span class="num">1,3 mm</span>, una sopra e una sotto la USB-C, all'altezza dei due microfoni della scheda.</span></li>
+        <li><b>Suono</b><span>Sette fenditure da <span class="num">1,4 × 13 mm</span> sul retro, davanti alla membrana dello speaker: <span class="num">127 mm²</span> aperti.</span></li>
+        <li><b>Base</b><span>Sotto c'è la finestrella da cui si libera lo scatto con un'unghia.</span></li>
+      </ul>
+    </section>
+
+    <section id="dentro" data-auto="inside">
+      <header class="sec"><span class="n">02</span><span class="l">Dentro</span></header>
+      <h2>Batteria in basso, <em>speaker in alto.</em></h2>
+      <div class="prose">
+        <p>Dal davanti verso il retro: vetro a filo, scheda, baia, poi batteria e speaker affiancati e non sovrapposti. Così il corpo resta a <span class="num">25 mm</span> e il peso sta in basso.</p>
+      </div>
+      <div class="pick"><span>Guarda</span>
+        <button type="button" data-scene="inside">Sezione al centro</button>
+        <button type="button" data-scene="exploded">Esploso</button>
+      </div>
+      <ul class="rows">
+        <li><b>Scheda</b><span>Waveshare ESP32-S3-Touch-AMOLED-1.75 nuda. Entra dal davanti: il bordo del vetro appoggia su una battuta larga <span class="num">1,25 mm</span>.</span></li>
+        <li><b>Baia</b><span>Una piastra da <span class="num">1,2 mm</span> subito dietro le colonnine della scheda. Porta le pareti e i fermi della batteria; un cappuccio da <span class="num">0,6 mm</span> copre i pin dell'header, che altrimenti punterebbero sulla cella.</span></li>
+        <li><b>Batteria</b><span>Una 602535 da <span class="num">35 × 25 × 6 mm</span>. Ferma in tutte le direzioni: pareti ai lati, due fermi sotto, la cornice dello speaker sopra, due nervature del dorso dietro.</span></li>
+        <li><b>Speaker</b><span>Da 2 W, <span class="num">30 × 20 × 6,8 mm</span>, in una cornice del dorso con la membrana verso le fenditure. Quattro nervature da schiacciare lo tengono fermo, un gradino da <span class="num">1 mm</span> lo ferma verso il retro.</span></li>
+      </ul>
+    </section>
+
+    <section id="pezzi" data-auto="exploded">
+      <header class="sec"><span class="n">03</span><span class="l">I pezzi</span></header>
+      <h2>Cinque pezzi, <em>nessuna vite.</em></h2>
+      <div class="prose">
+        <p>In PLA pieno fanno <span class="num">33,4 g</span> di plastica; con il riempimento pesano meno.</p>
+      </div>
+      <div class="tablewrap">
+        <table class="data">
+          <thead><tr><th>Pezzo</th><th>Cosa fa</th><th>Peso</th></tr></thead>
+          <tbody>
+            <tr><td><i style="background:#f1eee8"></i>Frontale</td><td>Tiene la scheda. Porta la sede del vetro, i fori dei tasti, la porta USB-C e i fori dei microfoni.</td><td>16,2 g</td></tr>
+            <tr><td><i style="background:#dfdbd3"></i>Dorso</td><td>Guscio posteriore con pareti da 1,6 mm: cornice dello speaker, fenditure, gancio e scatto.</td><td>12,8 g</td></tr>
+            <tr><td><i style="background:#9db0bb"></i>Baia</td><td>Piastra con il vano della batteria.</td><td>3,9 g</td></tr>
+            <tr><td><i style="background:#f5913a"></i>Due tasti</td><td>Cappucci per PWR e BOOT, con una flangia interna che non li lascia uscire.</td><td>0,4 g</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Nell'esploso i cappucci sono spostati in fuori per farli vedere: in realtà si infilano dall'interno del frontale. In più c'è l'anello di prova, con la sola sede del vetro: si stampa per primo, in una decina di minuti.</p>
+    </section>
+
+    <section id="incastri" data-auto="hook">
+      <header class="sec"><span class="n">04</span><span class="l">Gli incastri</span></header>
+      <h2>Un gancio, uno scatto, <em>una battuta.</em></h2>
+      <div class="prose">
+        <p>Il dorso si aggancia in alto, ruota e scatta alla base.</p>
+      </div>
+      <div class="pick"><span>Guarda</span>
+        <button type="button" data-scene="hook">Gancio in alto</button>
+        <button type="button" data-scene="latch">Scatto alla base</button>
+        <button type="button" data-scene="under">Finestrella sotto</button>
+      </div>
+      <ul class="rows">
+        <li><b>Gancio</b><span>Un dito rigido ad arco del dorso, largo <span class="num">13 mm</span> e spesso <span class="num">1,5</span>, entra sotto un dente del frontale. L'arco ha il centro sul bordo della giunzione, quindi il dorso ci ruota sopra come su una cerniera. Presa di <span class="num">1,4 mm</span>.</span></li>
+        <li><b>Scatto</b><span>Una linguetta elastica del dorso corre lungo la base (<span class="num">20 × 5,8 × 1,4 mm</span>) e porta un dente che cade in una finestrella del frontale. Presa di <span class="num">0,9 mm</span>. Per liberarlo si spinge il dente verso l'alto da sotto la base: servono circa <span class="num">2 N</span>. A strappo regge circa <span class="num">18 N</span>, secondo un calcolo a trave e non una prova.</span></li>
+        <li><b>Battuta</b><span>Una linguetta da <span class="num">1,1 × 1,5 mm</span> del dorso entra in una scanalatura del frontale sui due fianchi. Allinea e impedisce al dorso di torcersi, non trattiene.</span></li>
+      </ul>
+    </section>
+
+    <section id="aprire" data-auto="open">
+      <header class="sec"><span class="n">05</span><span class="l">Aprire e chiudere</span></header>
+      <h2>Si apre <em>con un'unghia.</em></h2>
+      <div class="pick"><span>Prova</span>
+        <button type="button" data-scene="open">Apri</button>
+        <button type="button" data-scene="closed">Chiudi</button>
+        <button type="button" data-scene="lifted">Aperto, in sezione</button>
+      </div>
+      <ul class="rows">
+        <li><b>Aprire</b><span>Si spinge il dente dalla finestrella sotto la base e il fondo del dorso si stacca. Si ruota il dorso di almeno <span class="num">35°</span> e lo si sfila all'indietro.</span></li>
+        <li><b>Chiudere</b><span>Si appoggia il dorso inclinato di circa <span class="num">35°</span>, con il gancio sotto il dente in alto. Si ruota fino a chiudere e si preme in basso finché lo scatto fa clic.</span></li>
+      </ul>
+      <p class="note">Sul modello il dorso ruota da 0 a 44° senza toccare niente e a 36° si sfila dritto. Il cursore «Apertura del dorso» ripete lo stesso movimento: prima la rotazione, poi lo sfilamento. In sezione si vede la linguetta dello scatto passare sotto la batteria.</p>
+    </section>
+
+    <section id="montaggio" data-auto="exploded">
+      <header class="sec"><span class="n">06</span><span class="l">Montaggio</span></header>
+      <h2>Sette passi, <em>dal davanti al retro.</em></h2>
+      <ol class="steps">
+        <li><span>Infilare i due cappucci nei loro fori, dall'interno del frontale. Finché non c'è la scheda possono scivolare in dentro: un pezzetto di nastro all'esterno li tiene.</span></li>
+        <li><span>Mettere un anello sottile di biadesivo (<span class="num">0,1 mm</span>) o tre punti di colla removibile sulla battuta del vetro. Senza cornice niente trattiene il vetro verso il davanti: lo schermo a filo si tiene così, come nei telefoni.</span></li>
+        <li><span>Calare la scheda dal davanti, con la USB-C a sinistra.</span></li>
+        <li><span>Appoggiare la baia dietro la scheda: l'header passa nella sua finestra e la centra.</span></li>
+        <li><span>Mettere la batteria nel vano, con i fili nell'asola a sinistra e su fino alla presa BAT.</span></li>
+        <li><span>Premere lo speaker nella cornice del dorso, con la membrana verso le fenditure, e collegarlo alla presa SPK. Servono circa <span class="num">4 cm</span> di filo libero per poter aprire.</span></li>
+        <li><span>Chiudere il dorso: gancio in alto, rotazione, clic alla base.</span></li>
+      </ol>
+      <p class="note">Per arrivare alla microSD bisogna aprire il dorso.</p>
+    </section>
+
+    <section id="stampa">
+      <header class="sec"><span class="n">07</span><span class="l">Stampa</span></header>
+      <h2>Prima l'anello <em>di prova.</em></h2>
+      <ul class="rows">
+        <li><b>Prova</b><span>L'anello dice se il vetro entra e resta a filo. Se il bordo del vetro non è <span class="num">1,10 mm</span> si corregge una quota e si rigenera tutto.</span></li>
+        <li><b>Frontale</b><span>Faccia di giunzione sul piatto, senza supporti. A destra resta una parete sottile, sotto <span class="num">1 mm</span>, che può venire imperfetta senza danni.</span></li>
+        <li><b>Baia, tasti</b><span>Sul piatto, senza supporti.</span></li>
+        <li><b>Dorso</b><span>È il pezzo difficile a filo: gancio, scatto e linguette sporgono oltre la giunzione, quindi servono supporti sotto tutto il bordo. In resina il problema non c'è ed è il modo consigliato.</span></li>
+        <li><b>Materiale</b><span>A filo, PETG o PLA. Gli STL escono già in posa di stampa.</span></li>
+      </ul>
+    </section>
+
+    <section id="stato">
+      <header class="sec"><span class="n">08</span><span class="l">Stato</span></header>
+      <h2>Verificato al computer, <em>non ancora stampato.</em></h2>
+      <p class="mono" style="margin-bottom:10px">Verificato sul modello</p>
+      <ul class="list">
+        <li>Ogni pezzo è un solido unico e chiuso.</li>
+        <li>Da chiuso nessun pezzo ne tocca un altro, né scheda, batteria, speaker o spina USB-C.</li>
+        <li>Il dorso ruota e si sfila senza toccare niente; chiuso, è bloccato in ogni direzione dalla geometria.</li>
+        <li>La batteria non può spostarsi in nessuna direzione.</li>
+        <li>I cappucci hanno <span class="num">0,7 mm</span> di corsa e non possono uscire.</li>
+        <li>Fenditure e fori dei microfoni sono aperti da parte a parte.</li>
+        <li>Sta in piedi, con i pesi stimati.</li>
+      </ul>
+      <p class="mono" style="margin:36px 0 10px">Da provare sul pezzo stampato</p>
+      <ul class="list open">
+        <li>La forza vera dello scatto, il clic, la tenuta dopo molte aperture.</li>
+        <li>Se il vetro resta a filo: dipende da una quota ambigua del disegno.</li>
+        <li>Se i cappucci cadono giusti sui tasti: l'altezza del loro asse è stimata.</li>
+        <li>Se i fili della batteria passano nello spazio di <span class="num">1,5 mm</span> davanti alla baia.</li>
+        <li>La resa del suono e dei microfoni, che stanno nello stesso volume senza guarnizioni.</li>
+        <li>I pesi veri, quindi la stabilità vera.</li>
+      </ul>
+      <h3 class="h3">Misure da prendere col calibro</h3>
+      <ol class="steps">
+        <li><span>Spessore del bordo del vetro che sporge oltre la scheda (atteso <span class="num">1,10</span>).</span></li>
+        <li><span>Distanza dal vetro al centro dei tasti (attesa <span class="num">7,8</span>) e quanto sporgono dal bordo.</span></li>
+        <li><span>Altezza massima di prese JST e header dal vetro (attese <span class="num">11,9</span> e <span class="num">12,5</span>).</span></li>
+        <li><span>Speaker: <span class="num">30 × 20 × 6,8</span>.</span></li>
+        <li><span>Batteria: <span class="num">35 × 25 × 6</span> e lunghezza dei fili.</span></li>
+      </ol>
+      <p class="note">Fuori dal modello per ora: la sede del motore di vibrazione, le guarnizioni (non è impermeabile) e un'asola per il laccetto.</p>
+    </section>
+
+    <section data-site id="file">
+      <header class="sec"><span class="n">09</span><span class="l">File</span></header>
+      <h2>Scarica <em>gli STL.</em></h2>
+      <a class="card" href="download/seme-panciuto-stl.zip" download>
+        <span class="mono">Sei STL in posa di stampa</span>
+        <b>seme-panciuto-stl.zip</b>
+        <span class="meta">1,1 MB · frontale, dorso, baia, due tasti, anello di prova</span>
+        <span class="hint">Niente è ancora stato stampato: conviene partire dall'anello di prova.</span>
+      </a>
+      <p class="note">Il <a href="https://github.com/bartofactory/halo-pin/blob/main/specs/case-seme.md">piano completo</a> e il <a href="https://github.com/bartofactory/halo-pin/tree/main/cad">modello parametrico in Python</a> sono nel repository.</p>
+    </section>
   </div>
 </div>
 
-<main class="story" id="story">
-  <header>
-    <p class="eyebrow">Halo Pin · case da stampare in 3D</p>
-    <h1>Seme panciuto</h1>
-    <p class="lede">Un ciottolo da mano e da tasca che sta in piedi accanto al monitor. Dentro ci sono la scheda Waveshare con lo schermo tondo, una batteria da 600 mAh e uno speaker da 2 W. Si chiude a incastro, senza viti.</p>
-    <p class="status"><b>Stato:</b> modello verificato al computer con 46 controlli e riletto da un revisore. Niente è ancora stato stampato.</p>
-    <dl class="facts">
-      <div><dd>66,8 × 65,0 × 25,0</dd><dt>ingombro in mm</dt></div>
-      <div><dd>circa 67 g</dd><dt>completo, pesi stimati</dt></div>
-      <div><dd>5 pezzi</dd><dt>stampati, più uno di prova</dt></div>
-      <div><dd>0 viti</dd><dt>gancio in alto, scatto alla base</dt></div>
-      <div><dd>8°</dd><dt>schermo inclinato, in piedi</dt></div>
-    </dl>
-  </header>
-
-  <section data-auto="front">
-    <h2>Com'è fuori</h2>
-    <p>Ha la forma di un seme con la pancia in basso, per stare nella conca della mano. La base è piana: appoggiato sul tavolo, lo schermo guarda in su di <span class="num">8°</span>. Con i pesi stimati si ribalta solo oltre <span class="num">25°</span> in avanti, <span class="num">19°</span> all'indietro e <span class="num">30°</span> di lato.</p>
-    <div class="pick"><span>Guarda</span>
-      <button type="button" data-scene="front">Davanti</button>
-      <button type="button" data-scene="usb">Fianco con la USB-C</button>
-      <button type="button" data-scene="back">Dietro</button>
-      <button type="button" data-scene="under">Da sotto</button>
-    </div>
-    <ul>
-      <li><b>Schermo.</b> Il vetro tondo da <span class="num">48,96 mm</span> è a filo del frontale, senza cornice.</li>
-      <li><b>Tasti.</b> PWR e BOOT sono quelli della scheda, a destra. Due cappucci stampati li premono e sporgono <span class="num">0,6 mm</span>.</li>
-      <li><b>USB-C.</b> Sul fianco sinistro, con un'apertura da <span class="num">14 × 7,6 mm</span> per la spina. Si carica restando in piedi.</li>
-      <li><b>Microfoni.</b> Due coppie di fori da <span class="num">1,3 mm</span>, una sopra e una sotto la USB-C, all'altezza dei due microfoni della scheda.</li>
-      <li><b>Suono.</b> Sette fenditure da <span class="num">1,4 × 13 mm</span> sul retro, davanti alla membrana dello speaker: <span class="num">127 mm²</span> aperti.</li>
-      <li><b>Sotto la base.</b> La finestrella da cui si libera lo scatto con un'unghia.</li>
-    </ul>
-  </section>
-
-  <section data-auto="inside">
-    <h2>Cosa c'è dentro</h2>
-    <p>Dal davanti verso il retro: vetro a filo, scheda, baia, poi batteria in basso e speaker in alto, affiancati e non sovrapposti. Così il corpo resta a <span class="num">25 mm</span> e il peso sta in basso.</p>
-    <div class="pick"><span>Guarda</span>
-      <button type="button" data-scene="inside">Sezione al centro</button>
-      <button type="button" data-scene="exploded">Esploso</button>
-    </div>
-    <ul>
-      <li><b>Scheda.</b> Waveshare ESP32-S3-Touch-AMOLED-1.75 nuda. Entra dal davanti: il bordo del vetro appoggia su una battuta larga <span class="num">1,25 mm</span>.</li>
-      <li><b>Baia.</b> Una piastra da <span class="num">1,2 mm</span> subito dietro le colonnine della scheda. Porta le pareti e i fermi della batteria; un cappuccio da <span class="num">0,6 mm</span> copre i pin dell'header, che altrimenti punterebbero sulla cella.</li>
-      <li><b>Batteria 602535</b> (<span class="num">35 × 25 × 6 mm</span>). In basso, ferma in tutte le direzioni: pareti ai lati, due fermi sotto, la cornice dello speaker sopra, due nervature del dorso dietro.</li>
-      <li><b>Speaker da 2 W</b> (<span class="num">30 × 20 × 6,8 mm</span>). In una cornice del dorso, in alto, con la membrana verso le fenditure. Quattro nervature da schiacciare lo tengono fermo, un gradino da <span class="num">1 mm</span> lo ferma verso il retro.</li>
-    </ul>
-  </section>
-
-  <section data-auto="exploded">
-    <h2>I pezzi</h2>
-    <p>Cinque pezzi stampati. In PLA pieno fanno <span class="num">33,4 g</span> di plastica; con il riempimento pesano meno.</p>
-    <ul class="parts">
-      <li><i style="background:#e9e4da"></i><b>Frontale</b><span class="num">16,2 g</span><small>Tiene la scheda. Porta la sede del vetro, i fori dei tasti, la porta USB-C e i fori dei microfoni.</small></li>
-      <li><i style="background:#d9d2c5"></i><b>Dorso</b><span class="num">12,8 g</span><small>Guscio posteriore con pareti da 1,6 mm: cornice dello speaker, fenditure, gancio e scatto.</small></li>
-      <li><i style="background:#8fb3c9"></i><b>Baia</b><span class="num">3,9 g</span><small>Piastra con il vano della batteria.</small></li>
-      <li><i style="background:#d0703c"></i><b>Tasto PWR e tasto BOOT</b><span class="num">0,4 g</span><small>Cappucci con una flangia interna che non li lascia uscire. Nell'esploso sono spostati in fuori per farli vedere: in realtà si infilano dall'interno del frontale.</small></li>
-    </ul>
-    <p class="note">In più c'è <b>prova_sede</b>, un anello con la sola sede del vetro: si stampa per primo, in una decina di minuti, per controllare che il vetro entri e resti a filo.</p>
-  </section>
-
-  <section data-auto="hook">
-    <h2>Gli incastri</h2>
-    <p>Tre elementi, nessuna vite. Il dorso si aggancia in alto, ruota e scatta alla base.</p>
-    <div class="pick"><span>Guarda</span>
-      <button type="button" data-scene="hook">Gancio in alto</button>
-      <button type="button" data-scene="latch">Scatto alla base</button>
-      <button type="button" data-scene="under">Finestrella sotto</button>
-    </div>
-    <ul>
-      <li><b>Gancio in alto.</b> Un dito rigido ad arco del dorso, largo <span class="num">13 mm</span> e spesso <span class="num">1,5</span>, entra sotto un dente del frontale. L'arco ha il centro sul bordo della giunzione, quindi il dorso ci ruota sopra come su una cerniera. Presa di <span class="num">1,4 mm</span>.</li>
-      <li><b>Scatto alla base.</b> Una linguetta elastica del dorso corre lungo la base (<span class="num">20 × 5,8 × 1,4 mm</span>) e porta un dente che cade in una finestrella del frontale. Presa di <span class="num">0,9 mm</span>. Per liberarlo si spinge il dente verso l'alto da sotto la base: servono circa <span class="num">2 N</span>. A strappo regge circa <span class="num">18 N</span>, secondo un calcolo a trave e non una prova.</li>
-      <li><b>Battuta sui fianchi.</b> Una linguetta da <span class="num">1,1 × 1,5 mm</span> del dorso entra in una scanalatura del frontale. Allinea e impedisce al dorso di torcersi, non trattiene.</li>
-    </ul>
-  </section>
-
-  <section data-auto="open">
-    <h2>Aprire e chiudere</h2>
-    <div class="pick"><span>Prova</span>
-      <button type="button" data-scene="open">Apri</button>
-      <button type="button" data-scene="closed">Chiudi</button>
-      <button type="button" data-scene="lifted">Aperto, in sezione</button>
-    </div>
-    <p><b>Aprire.</b> Si spinge il dente dalla finestrella sotto la base e il fondo del dorso si stacca. Si ruota il dorso di almeno <span class="num">35°</span> e lo si sfila all'indietro.</p>
-    <p><b>Chiudere.</b> Si appoggia il dorso inclinato di circa <span class="num">35°</span>, con il gancio sotto il dente in alto. Si ruota fino a chiudere e si preme in basso finché lo scatto fa clic.</p>
-    <p class="note">Sul modello il dorso ruota da 0 a 44° senza toccare niente e a 36° si sfila dritto. Il cursore «Apertura del dorso» ripete lo stesso movimento: prima la rotazione, poi lo sfilamento. In sezione si vede la linguetta dello scatto passare sotto la batteria.</p>
-  </section>
-
-  <section data-auto="exploded">
-    <h2>Montaggio</h2>
-    <ol>
-      <li>Infilare i due cappucci nei loro fori, dall'interno del frontale. Finché non c'è la scheda possono scivolare in dentro: un pezzetto di nastro all'esterno li tiene.</li>
-      <li>Mettere un anello sottile di biadesivo (<span class="num">0,1 mm</span>) o tre punti di colla removibile sulla battuta del vetro. Senza cornice niente trattiene il vetro verso il davanti: lo schermo a filo si tiene così, come nei telefoni.</li>
-      <li>Calare la scheda dal davanti, con la USB-C a sinistra.</li>
-      <li>Appoggiare la baia dietro la scheda: l'header passa nella sua finestra e la centra.</li>
-      <li>Mettere la batteria nel vano, con i fili nell'asola a sinistra e su fino alla presa BAT.</li>
-      <li>Premere lo speaker nella cornice del dorso, con la membrana verso le fenditure, e collegarlo alla presa SPK. Servono circa <span class="num">4 cm</span> di filo libero per poter aprire.</li>
-      <li>Chiudere il dorso: gancio in alto, rotazione, clic alla base.</li>
-    </ol>
-    <p class="note">Per arrivare alla microSD bisogna aprire il dorso.</p>
-  </section>
-
-  <section>
-    <h2>Stampa</h2>
-    <ul>
-      <li><b>Prima l'anello di prova.</b> Se il bordo del vetro non è <span class="num">1,10 mm</span> si corregge una quota e si rigenera tutto.</li>
-      <li><b>Frontale.</b> Faccia di giunzione sul piatto, senza supporti. A destra resta una parete sottile, sotto <span class="num">1 mm</span>, che può venire imperfetta senza danni.</li>
-      <li><b>Baia e tasti.</b> Sul piatto, senza supporti.</li>
-      <li><b>Dorso.</b> È il pezzo difficile a filo: gancio, scatto e linguette sporgono oltre la giunzione, quindi servono supporti sotto tutto il bordo. In resina il problema non c'è ed è il modo consigliato.</li>
-      <li><b>Materiale a filo.</b> PETG o PLA. Gli STL escono già in posa di stampa.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Cosa è verificato e cosa no</h2>
-    <span class="kicker ok">Verificato sul modello</span>
-    <ul class="mark ok">
-      <li>Ogni pezzo è un solido unico e chiuso.</li>
-      <li>Da chiuso nessun pezzo ne tocca un altro, né scheda, batteria, speaker o spina USB-C.</li>
-      <li>Il dorso ruota e si sfila senza toccare niente; chiuso, è bloccato in ogni direzione dalla geometria.</li>
-      <li>La batteria non può spostarsi in nessuna direzione.</li>
-      <li>I cappucci hanno <span class="num">0,7 mm</span> di corsa e non possono uscire.</li>
-      <li>Fenditure e fori dei microfoni sono aperti da parte a parte.</li>
-      <li>Sta in piedi, con i pesi stimati.</li>
-    </ul>
-    <span class="kicker todo">Da provare sul pezzo stampato</span>
-    <ul class="mark todo">
-      <li>La forza vera dello scatto, il clic, la tenuta dopo molte aperture.</li>
-      <li>Se il vetro resta a filo: dipende da una quota ambigua del disegno.</li>
-      <li>Se i cappucci cadono giusti sui tasti: l'altezza del loro asse è stimata.</li>
-      <li>Se i fili della batteria passano nello spazio di <span class="num">1,5 mm</span> davanti alla baia.</li>
-      <li>La resa del suono e dei microfoni, che stanno nello stesso volume senza guarnizioni.</li>
-      <li>I pesi veri, quindi la stabilità vera.</li>
-    </ul>
-    <h3>Misure da prendere col calibro</h3>
-    <ol>
-      <li>Spessore del bordo del vetro che sporge oltre la scheda (atteso <span class="num">1,10</span>).</li>
-      <li>Distanza dal vetro al centro dei tasti (attesa <span class="num">7,8</span>) e quanto sporgono dal bordo.</li>
-      <li>Altezza massima di prese JST e header dal vetro (attese <span class="num">11,9</span> e <span class="num">12,5</span>).</li>
-      <li>Speaker: <span class="num">30 × 20 × 6,8</span>.</li>
-      <li>Batteria: <span class="num">35 × 25 × 6</span> e lunghezza dei fili.</li>
-    </ol>
-    <p class="note">Fuori dal modello per ora: la sede del motore di vibrazione, le guarnizioni (non è impermeabile) e un'asola per il laccetto.</p>
-  </section>
-
-  <section data-site>
-    <h2>Scarica i file</h2>
-    <p>Sei STL già in posa di stampa: frontale, dorso, baia, i due tasti e l'anello di prova.</p>
-    <a class="get" href="download/seme-panciuto-stl.zip" download>Scarica gli STL (zip, 1,1 MB)</a>
-    <p class="note">Il <a href="https://github.com/bartofactory/halo-pin/blob/main/specs/case-seme.md">piano completo</a> e il <a href="https://github.com/bartofactory/halo-pin/tree/main/cad">modello parametrico in Python</a> sono nel repository. Torna al <a href="index.html">progetto del Pin</a>.</p>
-  </section>
 </main>
+
+<footer>
+  <div>
+    <p class="big">Il Pin è un progetto <a href="https://bartofactory.com" rel="noopener"><em>bartofactory</em></a>.</p>
+    <p class="mono">Le misure della scheda vengono dai disegni quotati Waveshare. Le quote senza una fonte sono segnate come stime. Il 3D mostra il modello vero, quello da cui escono gli STL.</p>
+  </div>
+  <ul>
+    <li data-site><a href="index.html">Il progetto del Pin</a></li>
+    <li><a href="https://stoneai.bartofactory.com" rel="noopener">StoneAI, la stessa idea da scrivania ↗</a></li>
+    <li><a href="https://bartofactory.com" rel="noopener">bartofactory.com ↗</a></li>
+  </ul>
+</footer>
+
 <script type="module" src="./case.js"></script>
 </body>
 </html>

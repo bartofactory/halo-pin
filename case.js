@@ -12,6 +12,10 @@ const CREASE_DEG = 38;
 const LEFT_TAGS = ['board', 'tray', 'usb', 'mic_top', 'mic_bottom'];
 const BODY_CENTRE = [0, -2, -12.5];
 const FIT_DISTANCE = 185;
+const COLORS = {
+  frontale: '#f1eee8', dorso: '#dfdbd3', baia: '#9db0bb', tasto_pwr: '#f5913a', tasto_boot: '#f5913a',
+  glass: '#15171a', board: '#2f6b3a', components: '#3a3a3a', battery: '#b9bcc2', speaker: '#55585e',
+};
 const TEXTS = {
   screen: 'Vetro a filo', usb: 'USB-C', pwr: 'PWR', boot: 'BOOT', mic_top: 'Microfono', mic_bottom: 'Microfono',
   grille: 'Fenditure dello speaker', window: 'Finestrella dello scatto', hook: 'Gancio', latch: 'Dente dello scatto',
@@ -123,7 +127,7 @@ function creased(points, index) {
 
 function material(part) {
   const glass = part.name === 'glass';
-  return new THREE.MeshStandardMaterial({ color: part.color, roughness: glass ? 0.18 : 0.72, metalness: glass ? 0.25 : 0.03, side: THREE.DoubleSide });
+  return new THREE.MeshStandardMaterial({ color: COLORS[part.name] || part.color, roughness: glass ? 0.18 : 0.72, metalness: glass ? 0.25 : 0.03, side: THREE.DoubleSide });
 }
 
 function nodeFor(name) {
@@ -150,7 +154,7 @@ function addAnchor(item) {
   nodeFor(item.node).add(spot);
   anchors[item.id] = spot;
   const tag = document.createElement('div');
-  tag.className = 'tag';
+  tag.className = 'pin';
   tag.append(document.createElement('i'), Object.assign(document.createElement('span'), { textContent: TEXTS[item.id] }));
   tagLayer.append(tag);
   tags[item.id] = tag;
@@ -360,14 +364,14 @@ function bindControls() {
 }
 
 function followStory() {
-  const story = document.getElementById('story');
+  const phone = window.matchMedia('(max-width: 980px)').matches;
   const seen = new IntersectionObserver((entries) => {
     for (const entry of entries) if (entry.isIntersecting && entry.target.dataset.auto !== state.chapter) {
       state.chapter = entry.target.dataset.auto;
       show(state.chapter);
     }
-  }, { root: story, rootMargin: '-30% 0px -60% 0px' });
-  for (const chapter of story.querySelectorAll('section[data-auto]')) seen.observe(chapter);
+  }, { rootMargin: phone ? '-66% 0px -28% 0px' : '-38% 0px -54% 0px' });
+  for (const chapter of document.querySelectorAll('section[data-auto]')) seen.observe(chapter);
 }
 
 function fit() {
