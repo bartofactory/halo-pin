@@ -1,6 +1,6 @@
-# Cassa del Pin: il Seme panciuto
+# Case del Pin: il Seme panciuto
 
-Modello parametrico della cassa da stampare in 3D, variante 12C scelta da Bart il 24/12/2026.
+Modello parametrico del case da stampare in 3D, variante 12C scelta da Bart il 24/12/2026.
 Sorgenti in `cad/`, STL in `cad/out/stl/` (si rigenerano, non stanno in Git).
 Stato: **modello verificato al computer, niente ancora stampato.**
 
@@ -179,6 +179,7 @@ pip install manifold3d trimesh numpy scipy rtree embreex
 python3 verify.py     # i controlli
 python3 build.py      # STL in posa di stampa, in out/stl
 python3 preview.py    # scena per le anteprime (preview/index.html)
+python3 site.py       # modello per la pagina case.html e zip degli STL in download/
 ```
 
 Si cambia una quota solo in `params.py`, poi si rilanciano `verify.py` e `build.py`.
