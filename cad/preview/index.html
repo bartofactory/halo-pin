@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>loading</title>
+<style>
+body{margin:0;background:#f4f2ee;font-family:-apple-system,Helvetica,Arial,sans-serif;color:#222}
+#grid{display:grid;grid-template-columns:repeat(5,600px);gap:0}
+.cell{position:relative;width:600px;height:570px}
+.cell span{position:absolute;left:18px;top:14px;font-size:20px;font-weight:600}
+.cell small{position:absolute;left:18px;top:42px;font-size:14px;color:#555;max-width:560px}
+canvas{display:block;margin-top:70px}
+</style>
+</head>
+<body>
+<div id="grid"></div>
+<script type="module">
+import * as THREE from '/lib/three.module.min.js';
+const data = await (await fetch('/cad/out/preview/scene.json')).json();
+const views = [
+  {title:'Davanti', note:'Schermo a filo, tasti PWR e BOOT a destra', set:'full', eye:[0,0,150], target:[0,-2,0], span:42},
+  {title:'Fianco sinistro', note:'USB-C di lato, due coppie di fori per i microfoni', set:'full', eye:[-150,10,-30], target:[0,-2,-12], span:42},
+  {title:'Dietro', note:'Sette fenditure per lo speaker', set:'full', eye:[-60,20,-130], target:[0,-2,-12], span:42},
+  {title:'Da sotto', note:'Base piana, finestrella per liberare lo scatto', set:'full', eye:[0,-150,-40], target:[0,-2,-12], span:42, up:[0,0,1]},
+  {title:'Esploso', note:'Frontale, scheda, baia, batteria, speaker, dorso', set:'full', eye:[150,45,60], target:[0,-2,-6], span:92, explode:1},
+  {title:'Aperto a 30 gradi', note:'Il dorso ruota sul gancio in alto', set:'open', eye:[150,8,-30], target:[0,-4,-22], span:50},
+  {title:'Sezione a metà', note:'Batteria in basso, speaker in alto contro le fenditure', set:'half', eye:[150,0,-12.5], target:[0,-2,-12.5], span:40},
+  {title:'Gancio in alto', note:'Dito ad arco del dorso sotto il dente del frontale', set:'half', eye:[150,0,-9], target:[0,25,-9], span:8},
+  {title:'Scatto alla base', note:'Dente del dorso nella finestrella del frontale', set:'halfLatch', eye:[150,0,-10], target:[0,-29,-10], span:8},
+  {title:'Sezione, aperto', note:'Lo scatto passa sotto la batteria senza toccarla', set:'half_open', eye:[150,0,-12.5], target:[0,-4,-22], span:50},
+];
+const shift = {frontale:0, glass:14, board:20, components:20, tasto_pwr:20, tasto_boot:20, baia:42, battery:56, speaker:70, dorso:92};
+const lean = data.lean*Math.PI/180;
+function build(view){
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f4f2ee');
+  const group = new THREE.Group();
+  for(const part of data[view.set]){
+    
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(part.v,3));
+    g.setIndex(part.i);
+    const flat = g.toNonIndexed(); flat.computeVertexNormals();
+    const m = new THREE.Mesh(flat, new THREE.MeshStandardMaterial({color:part.color, roughness:.75, metalness:.02, side:THREE.DoubleSide}));
+    const e = view.explode||0; m.position.z = -e*(shift[part.name]||0) + e*40;
+    group.add(m);
+  }
+  group.rotation.x = view.set.startsWith('half') ? 0 : lean;
+  scene.add(group);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a8275,1.15));
+  const key = new THREE.DirectionalLight(0xffffff,1.6); key.position.set(view.eye[0]*.6+40, 90, view.eye[2]*.8); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff,.5); fill.position.set(-view.eye[0], -30, view.eye[2]); scene.add(fill);
+  const span = view.span;
+  const cam = new THREE.OrthographicCamera(-span*1.2,span*1.2,span,-span,1,1000);
+  cam.position.set(view.eye[0]+view.target[0]*0, view.eye[1]+view.target[1], view.eye[2]); cam.up.set(...(view.up||[0,1,0])); cam.lookAt(...view.target);
+  return {scene, cam};
+}
+const grid = document.getElementById('grid');
+for(const view of views){
+  const cell = document.createElement('div'); cell.className='cell';
+  const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); r.setSize(600,500); r.setPixelRatio(2);
+  const {scene, cam} = build(view); r.render(scene, cam);
+  cell.appendChild(r.domElement);
+  const s = document.createElement('span'); s.textContent = view.title; cell.appendChild(s);
+  const n = document.createElement('small'); n.textContent = view.note; cell.appendChild(n);
+  grid.appendChild(cell);
+}
+document.title='done';
+</script>
+</body>
+</html>
